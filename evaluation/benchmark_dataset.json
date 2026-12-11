@@ -1,0 +1,296 @@
+{
+  "metadata": {
+    "description": "Synthetic CareerMatch AI matching benchmark (author-defined relevance labels, not validated human hiring judgments).",
+    "rubric": {
+      "3": "Strong relevance: meets core role requirements and domain experience.",
+      "2": "Partial relevance: shares fundamentals or adjacent stack but lacks key requirements.",
+      "1": "Weak/tangential: isolated keyword overlap, negated/learning-only mentions, or mismatched stack.",
+      "0": "Unrelated: different domain and technical stack."
+    }
+  },
+  "jobs": [
+    {
+      "job_id": "job_backend",
+      "split": "dev",
+      "role": "Backend Engineering",
+      "title": "Senior Backend Python Engineer",
+      "description": "Required: Python, FastAPI, PostgreSQL, Docker, and REST API design. Experience with SQLAlchemy and automated pytest testing is essential. Redis caching is preferred."
+    },
+    {
+      "job_id": "job_frontend",
+      "split": "dev",
+      "role": "Frontend Development",
+      "title": "Frontend TypeScript & React Engineer",
+      "description": "Required: TypeScript, React, JavaScript, HTML, CSS, and accessible UI state management. Experience building single-page web applications and REST API integration is required. Node.js is preferred."
+    },
+    {
+      "job_id": "job_aiml",
+      "split": "dev",
+      "role": "AI/ML Engineering",
+      "title": "Applied AI / NLP Engineer",
+      "description": "Required: Python, Machine Learning, NLP, PyTorch, and Scikit-learn. Experience with Large Language Models, RAG pipelines, and Transformer embeddings is required."
+    },
+    {
+      "job_id": "job_data",
+      "split": "test",
+      "role": "Data Engineering",
+      "title": "Data Platform Engineer",
+      "description": "Required: Python, SQL, PostgreSQL, Linux, and ETL data pipeline orchestration. Experience with Docker and automated data quality testing is required. MongoDB is optional."
+    },
+    {
+      "job_id": "job_devops",
+      "split": "test",
+      "role": "Cloud & DevOps",
+      "title": "Cloud & DevOps Engineer",
+      "description": "Required: Docker, Kubernetes, AWS, Linux, and CI/CD automation. Experience managing containerized production workloads is required. Python scripting is preferred."
+    },
+    {
+      "job_id": "job_entry",
+      "split": "test",
+      "role": "Entry-Level SWE",
+      "title": "Junior Software Engineer",
+      "description": "Seeking an entry-level developer with Python or Java, SQL, Git, and Problem Solving fundamentals. Experience with FastAPI or React projects is a plus."
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "be_01_strong",
+      "job_id": "job_backend",
+      "split": "dev",
+      "relevance_label": 3,
+      "category": "strong",
+      "tags": ["standard"],
+      "resume_text": "Senior Backend Engineer with 5 years building Python and FastAPI microservices. Designed PostgreSQL schemas with SQLAlchemy, containerized services in Docker, wrote comprehensive pytest suites, and implemented Redis caching."
+    },
+    {
+      "pair_id": "be_02_partial",
+      "job_id": "job_backend",
+      "split": "dev",
+      "relevance_label": 2,
+      "category": "partial",
+      "tags": ["adjacent_framework"],
+      "resume_text": "Web Developer with 2 years building Django and Flask applications backed by SQLite and Git. Familiar with Linux deployment and basic SQL queries."
+    },
+    {
+      "pair_id": "be_03_cpp_csharp",
+      "job_id": "job_backend",
+      "split": "dev",
+      "relevance_label": 1,
+      "category": "weak",
+      "tags": ["technical_token_collision"],
+      "resume_text": "Systems and Enterprise Developer specializing in C++, C#, and .NET Windows desktop services, COM interop, and WPF interfaces."
+    },
+    {
+      "pair_id": "be_04_unrelated",
+      "job_id": "job_backend",
+      "split": "dev",
+      "relevance_label": 0,
+      "category": "unrelated",
+      "tags": ["unrelated"],
+      "resume_text": "Executive Pastry Chef with 8 years managing bakery operations, sourdough fermentation schedules, ingredient sourcing, and hospitality staff."
+    },
+
+    {
+      "pair_id": "fe_01_strong",
+      "job_id": "job_frontend",
+      "split": "dev",
+      "relevance_label": 3,
+      "category": "strong",
+      "tags": ["standard"],
+      "resume_text": "Frontend Engineer experienced in TypeScript, React, JavaScript, HTML5, and CSS3. Built accessible single-page web applications integrating REST APIs and Node.js tooling."
+    },
+    {
+      "pair_id": "fe_02_low_kw_semantic",
+      "job_id": "job_frontend",
+      "split": "dev",
+      "relevance_label": 3,
+      "category": "strong",
+      "tags": ["low_keyword_high_semantic"],
+      "resume_text": "Client-side UI architect crafting component-driven browser interfaces, responsive layouts, keyboard-accessible dialogs, and asynchronous data-fetching hooks for modern web apps."
+    },
+    {
+      "pair_id": "fe_03_java_vs_js",
+      "job_id": "job_frontend",
+      "split": "dev",
+      "relevance_label": 1,
+      "category": "weak",
+      "tags": ["java_vs_javascript"],
+      "resume_text": "Enterprise Java developer building Spring Boot batch jobs, Maven artifacts, and Oracle database stored procedures."
+    },
+    {
+      "pair_id": "fe_04_negated",
+      "job_id": "job_frontend",
+      "split": "dev",
+      "relevance_label": 1,
+      "category": "weak",
+      "tags": ["negation"],
+      "resume_text": "Embedded C++ firmware engineer. No experience with React, TypeScript, HTML, or CSS frontend development."
+    },
+
+    {
+      "pair_id": "ml_01_strong",
+      "job_id": "job_aiml",
+      "split": "dev",
+      "relevance_label": 3,
+      "category": "strong",
+      "tags": ["standard"],
+      "resume_text": "AI/ML Engineer building NLP pipelines with Python, PyTorch, and Scikit-learn. Implemented Large Language Models, RAG retrieval workflows, and sentence transformer embeddings."
+    },
+    {
+      "pair_id": "ml_02_long_late",
+      "job_id": "job_aiml",
+      "split": "dev",
+      "relevance_label": 3,
+      "category": "strong",
+      "tags": ["long_doc_late_qualifications"],
+      "resume_text": "Earlier career: Managed retail store inventory, regional logistics scheduling, supplier invoices, and staff onboarding across 12 locations for several years. Coordinated warehouse shipments, customer service desks, seasonal merchandising, and point-of-sale auditing systems. Supervised store operations, vendor contracts, safety checklists, and quarterly financial reconciliations across multiple retail branches. Additional operations background in hospitality coordination, event planning, catering logistics, and front-desk reception management.\n\nRecent Engineering Experience:\nApplied AI/ML Engineer developing Python, PyTorch, and Scikit-learn NLP systems. Built Large Language Models, RAG document retrieval pipelines, and Transformer semantic embedding services."
+    },
+    {
+      "pair_id": "ml_03_high_kw_weak",
+      "job_id": "job_aiml",
+      "split": "dev",
+      "relevance_label": 1,
+      "category": "weak",
+      "tags": ["high_keyword_weak_relevance"],
+      "resume_text": "IT Helpdesk Technician. Attended seminars on Python, Machine Learning, NLP, PyTorch, Scikit-learn, Large Language Models, and RAG, but primary daily work is resetting Windows passwords and replacing printer toner."
+    },
+    {
+      "pair_id": "ml_04_learning",
+      "job_id": "job_aiml",
+      "split": "dev",
+      "relevance_label": 1,
+      "category": "weak",
+      "tags": ["learning_only"],
+      "resume_text": "Graphic Designer currently learning Python and exploring beginner Machine Learning and NLP tutorials in spare time."
+    },
+    {
+      "pair_id": "ml_05_unrelated",
+      "job_id": "job_aiml",
+      "split": "dev",
+      "relevance_label": 0,
+      "category": "unrelated",
+      "tags": ["unrelated"],
+      "resume_text": "Commercial Truck Driver with CDL-A license, cross-country freight scheduling, DOT compliance logs, and vehicle inspection records."
+    },
+
+    {
+      "pair_id": "de_01_strong",
+      "job_id": "job_data",
+      "split": "test",
+      "relevance_label": 3,
+      "category": "strong",
+      "tags": ["standard"],
+      "resume_text": "Data Engineer experienced in Python, SQL, PostgreSQL, and Linux. Built containerized ETL data pipelines with Docker and automated data validation tests."
+    },
+    {
+      "pair_id": "de_02_partial",
+      "job_id": "job_data",
+      "split": "test",
+      "relevance_label": 2,
+      "category": "partial",
+      "tags": ["partial_stack"],
+      "resume_text": "Junior Analyst using Python and SQLite for weekly CSV reporting and basic SQL queries on Windows."
+    },
+    {
+      "pair_id": "de_03_negated_k8s",
+      "job_id": "job_data",
+      "split": "test",
+      "relevance_label": 1,
+      "category": "weak",
+      "tags": ["negation"],
+      "resume_text": "Manual QA Tester. No experience with Python, SQL, PostgreSQL, Linux, or Docker data pipelines."
+    },
+    {
+      "pair_id": "de_04_unrelated",
+      "job_id": "job_data",
+      "split": "test",
+      "relevance_label": 0,
+      "category": "unrelated",
+      "tags": ["unrelated"],
+      "resume_text": "Licensed Physical Therapist specializing in orthopedic rehabilitation, patient mobility plans, and clinical documentation."
+    },
+
+    {
+      "pair_id": "ops_01_strong_aliases",
+      "job_id": "job_devops",
+      "split": "test",
+      "relevance_label": 3,
+      "category": "strong",
+      "tags": ["synonyms_aliases"],
+      "resume_text": "Platform Engineer managing Docker containers, k8s clusters, Amazon Web Services infrastructure, Linux servers, and continuous integration pipelines with Python automation."
+    },
+    {
+      "pair_id": "ops_02_optional_vs_mandatory",
+      "job_id": "job_devops",
+      "split": "test",
+      "relevance_label": 2,
+      "category": "partial",
+      "tags": ["optional_only_match"],
+      "resume_text": "Backend Python developer writing Flask scripts and unit tests. No production experience with Docker, Kubernetes, AWS, or CI/CD."
+    },
+    {
+      "pair_id": "ops_03_partial",
+      "job_id": "job_devops",
+      "split": "test",
+      "relevance_label": 2,
+      "category": "partial",
+      "tags": ["partial_stack"],
+      "resume_text": "Linux Systems Administrator managing shell scripts, Git repositories, and on-premise virtual machines."
+    },
+    {
+      "pair_id": "ops_04_cpp_csharp_trap",
+      "job_id": "job_devops",
+      "split": "test",
+      "relevance_label": 0,
+      "category": "unrelated",
+      "tags": ["technical_token_collision"],
+      "resume_text": "Game Engine Programmer writing C++ and C# shader tools and .NET build utilities for desktop games."
+    },
+    {
+      "pair_id": "ops_05_unrelated",
+      "job_id": "job_devops",
+      "split": "test",
+      "relevance_label": 0,
+      "category": "unrelated",
+      "tags": ["unrelated"],
+      "resume_text": "High School Biology Teacher developing lab curricula, grading assessments, and supervising science fairs."
+    },
+
+    {
+      "pair_id": "swe_01_strong",
+      "job_id": "job_entry",
+      "split": "test",
+      "relevance_label": 3,
+      "category": "strong",
+      "tags": ["standard"],
+      "resume_text": "Computer Science graduate with coursework and projects in Python, SQL, and Git. Built a FastAPI task tracker and React frontend demonstrating strong Problem Solving."
+    },
+    {
+      "pair_id": "swe_02_partial",
+      "job_id": "job_entry",
+      "split": "test",
+      "relevance_label": 2,
+      "category": "partial",
+      "tags": ["adjacent_stack"],
+      "resume_text": "IT Intern experienced with Java console programs, basic Git commits, and debugging scripts."
+    },
+    {
+      "pair_id": "swe_03_learning",
+      "job_id": "job_entry",
+      "split": "test",
+      "relevance_label": 1,
+      "category": "weak",
+      "tags": ["learning_only"],
+      "resume_text": "Retail Associate currently learning Python syntax and introductory SQL online."
+    },
+    {
+      "pair_id": "swe_04_unrelated",
+      "job_id": "job_entry",
+      "split": "test",
+      "relevance_label": 0,
+      "category": "unrelated",
+      "tags": ["unrelated"],
+      "resume_text": "Dental Hygienist with 6 years performing patient cleanings, radiography, and periodontal charting."
+    }
+  ]
+}

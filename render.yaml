@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: careermatch-ai-api
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: >-
+      DISABLE_SQLALCHEMY_CEXT=1 pip install --no-binary sqlalchemy -r requirements.txt &&
+      python scripts/download_model.py
+    startCommand: >-
+      alembic upgrade head &&
+      uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.4"
+      - key: CAREERMATCH_DEMO_MODE
+        value: "true"
+      - key: CAREERMATCH_DEMO_SESSION_SECRET
+        generateValue: true
+      - key: CAREERMATCH_DEMO_SESSION_TTL_MINUTES
+        value: "60"
+      - key: CAREERMATCH_PUBLIC_MAX_ACTIVE_SESSIONS
+        value: "100"
+      - key: CAREERMATCH_PUBLIC_MAX_GLOBAL_UPLOAD_BYTES
+        value: "104857600"
+      - key: CAREERMATCH_DATABASE_URL
+        value: "sqlite:////tmp/careermatch_demo.db"
+      - key: CAREERMATCH_UPLOAD_DIR
+        value: "/tmp/careermatch_uploads"
+      - key: CAREERMATCH_JOBS_DIR
+        value: "/tmp/careermatch_jobs"
+      - key: CAREERMATCH_ANALYSES_DIR
+        value: "/tmp/careermatch_analyses"
+      - key: CAREERMATCH_MODEL_CACHE_DIR
+        value: "data/models"
+      - key: CAREERMATCH_MAX_CONCURRENT_INFERENCE
+        value: "2"
+      - key: OMP_NUM_THREADS
+        value: "2"
+      - key: HF_HUB_OFFLINE
+        value: "1"
+      - key: CAREERMATCH_CORS_ORIGINS
+        value: "https://careermatch-ai.vercel.app"

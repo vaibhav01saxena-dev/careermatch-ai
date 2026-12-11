@@ -1,0 +1,99 @@
+{
+  "metadata": {
+    "description": "Synthetic skill extraction & context-classification benchmark."
+  },
+  "cases": [
+    {
+      "case_id": "sk_01_positive_aliases",
+      "context_mode": "resume",
+      "text": "Built microservices with python3, reactjs, nodejs, k8s, and Amazon Web Services.",
+      "expected_skills": ["Python", "React", "Node.js", "Kubernetes", "AWS"],
+      "expected_contexts": {
+        "Python": "positive",
+        "React": "positive",
+        "Node.js": "positive",
+        "Kubernetes": "positive",
+        "AWS": "positive"
+      }
+    },
+    {
+      "case_id": "sk_02_negation",
+      "context_mode": "resume",
+      "text": "Experienced in Python and PostgreSQL. No experience with Kubernetes. Never used Docker.",
+      "expected_skills": ["Python", "PostgreSQL"],
+      "expected_excluded": ["Kubernetes", "Docker"],
+      "expected_contexts": {
+        "Python": "positive",
+        "PostgreSQL": "positive"
+      }
+    },
+    {
+      "case_id": "sk_03_learning",
+      "context_mode": "resume",
+      "text": "Proficient in SQL and Git. Currently learning Python and exploring PyTorch.",
+      "expected_skills": ["SQL", "Git", "Python", "PyTorch"],
+      "expected_contexts": {
+        "SQL": "positive",
+        "Git": "positive",
+        "Python": "learning",
+        "PyTorch": "learning"
+      }
+    },
+    {
+      "case_id": "sk_04_java_js_cpp",
+      "context_mode": "resume",
+      "text": "Worked with JavaScript, TypeScript, and cpp. No Java experience.",
+      "expected_skills": ["JavaScript", "TypeScript", "C++"],
+      "expected_excluded": ["Java"],
+      "expected_contexts": {
+        "JavaScript": "positive",
+        "TypeScript": "positive",
+        "C++": "positive"
+      }
+    },
+    {
+      "case_id": "sk_05_job_req_pref_notreq",
+      "context_mode": "job",
+      "text": "Python and FastAPI are required. Redis experience is preferred. Docker is not required.",
+      "expected_skills": ["Python", "FastAPI", "Redis"],
+      "expected_excluded": ["Docker"],
+      "expected_contexts": {
+        "Python": "required",
+        "FastAPI": "required",
+        "Redis": "preferred"
+      }
+    },
+    {
+      "case_id": "sk_06_ambiguous_mixed",
+      "context_mode": "resume",
+      "text": "Used Docker in university labs. No experience with Docker in production.",
+      "expected_skills": ["Docker"],
+      "expected_contexts": {
+        "Docker": "ambiguous"
+      }
+    },
+    {
+      "case_id": "sk_07_llm_nlp_rag",
+      "context_mode": "resume",
+      "text": "Developed natural language processing pipelines using llms and retrieval-augmented generation.",
+      "expected_skills": ["NLP", "Large Language Models", "RAG"],
+      "expected_contexts": {
+        "NLP": "positive",
+        "Large Language Models": "positive",
+        "RAG": "positive"
+      }
+    },
+    {
+      "case_id": "sk_08_false_positives",
+      "context_mode": "resume",
+      "text": "Managed html5 forms, css3 grids, and sql queries; did not use MongoDB.",
+      "expected_skills": ["HTML", "CSS", "SQL"],
+      "expected_excluded": ["MongoDB"],
+      "expected_contexts": {
+        "HTML": "positive",
+        "CSS": "positive",
+        "SQL": "positive"
+      }
+    }
+  ]
+}

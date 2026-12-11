@@ -1,0 +1,66 @@
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+.Python
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded resumes & private user data
+uploads/
+data/uploads/
+data/resumes/
+data/private/
+data/raw/
+data/models/
+data/jobs/
+data/analyses/
+data/db/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.pdf
+*.doc
+*.docx
+
+# Testing & tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend build & Playwright artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/screenshots/
+*.tsbuildinfo
+
+# Temporary & OS files
+*.tmp
+*.temp
+*.deleting
+*.log
+*.bak
+*.swp
+.DS_Store
+Thumbs.db

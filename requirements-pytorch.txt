@@ -1,0 +1,2 @@
+# Optional PyTorch / Sentence-Transformers backend (not required for ONNX CPU inference)
+sentence-transformers

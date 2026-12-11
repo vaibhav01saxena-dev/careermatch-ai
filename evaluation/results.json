@@ -1,0 +1,1499 @@
+{
+  "matching": {
+    "dataset_size": 26,
+    "num_jobs": 6,
+    "model_load_ms": 367.85,
+    "latency_ms": {
+      "tfidf_mean": 2.04,
+      "semantic_mean": 53.63,
+      "semantic_p95": 104.16
+    },
+    "overall_metrics": {
+      "tfidf_only": {
+        "spearman_rho": 0.6438,
+        "within_job_pairwise_accuracy": 0.7632,
+        "pairwise_correct": 29,
+        "pairwise_total": 38,
+        "mean_by_label": {
+          "0": 0.0,
+          "1": 12.35,
+          "2": 5.99,
+          "3": 17.75
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_backend",
+            "higher_pair": "be_02_partial",
+            "higher_label": 2,
+            "higher_score": 0.0,
+            "lower_pair": "be_03_cpp_csharp",
+            "lower_label": 1,
+            "lower_score": 0.0
+          },
+          {
+            "job_id": "job_backend",
+            "higher_pair": "be_02_partial",
+            "higher_label": 2,
+            "higher_score": 0.0,
+            "lower_pair": "be_04_unrelated",
+            "lower_label": 0,
+            "lower_score": 0.0
+          },
+          {
+            "job_id": "job_backend",
+            "higher_pair": "be_03_cpp_csharp",
+            "higher_label": 1,
+            "higher_score": 0.0,
+            "lower_pair": "be_04_unrelated",
+            "lower_label": 0,
+            "lower_score": 0.0
+          },
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 2.76,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 11.3
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 13.07,
+            "lower_pair": "ml_03_high_kw_weak",
+            "lower_label": 1,
+            "lower_score": 30.88
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 13.07,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 13.61
+          },
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 3.5,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 24.34
+          },
+          {
+            "job_id": "job_devops",
+            "higher_pair": "ops_01_strong_aliases",
+            "higher_label": 3,
+            "higher_score": 8.03,
+            "lower_pair": "ops_02_optional_vs_mandatory",
+            "lower_label": 2,
+            "lower_score": 17.95
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 4.51,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 4.78
+          }
+        ]
+      },
+      "semantic_only": {
+        "spearman_rho": 0.8033,
+        "within_job_pairwise_accuracy": 0.8947,
+        "pairwise_correct": 34,
+        "pairwise_total": 38,
+        "mean_by_label": {
+          "0": 15.74,
+          "1": 44.07,
+          "2": 49.77,
+          "3": 67.12
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 46.9,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 49.34
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 56.77,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 58.73
+          },
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 29.53,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 63.78
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 51.98,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 57.1
+          }
+        ]
+      },
+      "hybrid_30_70": {
+        "spearman_rho": 0.7821,
+        "within_job_pairwise_accuracy": 0.8947,
+        "pairwise_correct": 34,
+        "pairwise_total": 38,
+        "mean_by_label": {
+          "0": 11.02,
+          "1": 34.55,
+          "2": 36.64,
+          "3": 52.31
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 33.66,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 37.93
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 43.66,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 45.19
+          },
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 21.72,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 51.95
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 37.74,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 41.4
+          }
+        ]
+      },
+      "hybrid_40_60_default": {
+        "spearman_rho": 0.7559,
+        "within_job_pairwise_accuracy": 0.8684,
+        "pairwise_correct": 33,
+        "pairwise_total": 38,
+        "mean_by_label": {
+          "0": 9.44,
+          "1": 31.38,
+          "2": 32.26,
+          "3": 47.37
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 29.24,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 34.12
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 39.29,
+            "lower_pair": "ml_03_high_kw_weak",
+            "lower_label": 1,
+            "lower_score": 40.02
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 39.29,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 40.68
+          },
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 19.12,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 48.0
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 32.99,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 36.17
+          }
+        ]
+      },
+      "hybrid_50_50": {
+        "spearman_rho": 0.7516,
+        "within_job_pairwise_accuracy": 0.8684,
+        "pairwise_correct": 33,
+        "pairwise_total": 38,
+        "mean_by_label": {
+          "0": 7.87,
+          "1": 28.21,
+          "2": 27.88,
+          "3": 42.43
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 24.83,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 30.32
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 34.92,
+            "lower_pair": "ml_03_high_kw_weak",
+            "lower_label": 1,
+            "lower_score": 38.5
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 34.92,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 36.17
+          },
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 16.52,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 44.06
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 28.24,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 30.94
+          }
+        ]
+      },
+      "hybrid_60_40": {
+        "spearman_rho": 0.7339,
+        "within_job_pairwise_accuracy": 0.8421,
+        "pairwise_correct": 32,
+        "pairwise_total": 38,
+        "mean_by_label": {
+          "0": 6.3,
+          "1": 25.04,
+          "2": 23.5,
+          "3": 37.5
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 20.42,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 26.52
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 30.55,
+            "lower_pair": "ml_03_high_kw_weak",
+            "lower_label": 1,
+            "lower_score": 36.98
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 30.55,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 31.66
+          },
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 13.91,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 40.12
+          },
+          {
+            "job_id": "job_devops",
+            "higher_pair": "ops_01_strong_aliases",
+            "higher_label": 3,
+            "higher_score": 33.88,
+            "lower_pair": "ops_02_optional_vs_mandatory",
+            "lower_label": 2,
+            "lower_score": 34.87
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 23.5,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 25.71
+          }
+        ]
+      }
+    },
+    "dev_split_metrics": {
+      "tfidf_only": {
+        "spearman_rho": 0.5678,
+        "within_job_pairwise_accuracy": 0.6667,
+        "pairwise_correct": 12,
+        "pairwise_total": 18,
+        "mean_by_label": {
+          "0": 0.0,
+          "1": 11.46,
+          "2": 0.0,
+          "3": 16.47
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_backend",
+            "higher_pair": "be_02_partial",
+            "higher_label": 2,
+            "higher_score": 0.0,
+            "lower_pair": "be_03_cpp_csharp",
+            "lower_label": 1,
+            "lower_score": 0.0
+          },
+          {
+            "job_id": "job_backend",
+            "higher_pair": "be_02_partial",
+            "higher_label": 2,
+            "higher_score": 0.0,
+            "lower_pair": "be_04_unrelated",
+            "lower_label": 0,
+            "lower_score": 0.0
+          },
+          {
+            "job_id": "job_backend",
+            "higher_pair": "be_03_cpp_csharp",
+            "higher_label": 1,
+            "higher_score": 0.0,
+            "lower_pair": "be_04_unrelated",
+            "lower_label": 0,
+            "lower_score": 0.0
+          },
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 2.76,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 11.3
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 13.07,
+            "lower_pair": "ml_03_high_kw_weak",
+            "lower_label": 1,
+            "lower_score": 30.88
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 13.07,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 13.61
+          }
+        ]
+      },
+      "semantic_only": {
+        "spearman_rho": 0.7816,
+        "within_job_pairwise_accuracy": 0.8889,
+        "pairwise_correct": 16,
+        "pairwise_total": 18,
+        "mean_by_label": {
+          "0": 14.73,
+          "1": 37.53,
+          "2": 59.44,
+          "3": 65.06
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 46.9,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 49.34
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 56.77,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 58.73
+          }
+        ]
+      },
+      "hybrid_30_70": {
+        "spearman_rho": 0.7466,
+        "within_job_pairwise_accuracy": 0.8889,
+        "pairwise_correct": 16,
+        "pairwise_total": 18,
+        "mean_by_label": {
+          "0": 10.32,
+          "1": 29.71,
+          "2": 41.61,
+          "3": 50.48
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 33.66,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 37.93
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 43.66,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 45.19
+          }
+        ]
+      },
+      "hybrid_40_60_default": {
+        "spearman_rho": 0.6941,
+        "within_job_pairwise_accuracy": 0.8333,
+        "pairwise_correct": 15,
+        "pairwise_total": 18,
+        "mean_by_label": {
+          "0": 8.84,
+          "1": 27.1,
+          "2": 35.66,
+          "3": 45.62
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 29.24,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 34.12
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 39.29,
+            "lower_pair": "ml_03_high_kw_weak",
+            "lower_label": 1,
+            "lower_score": 40.02
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 39.29,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 40.68
+          }
+        ]
+      },
+      "hybrid_50_50": {
+        "spearman_rho": 0.6766,
+        "within_job_pairwise_accuracy": 0.8333,
+        "pairwise_correct": 15,
+        "pairwise_total": 18,
+        "mean_by_label": {
+          "0": 7.37,
+          "1": 24.5,
+          "2": 29.72,
+          "3": 40.76
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 24.83,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 30.32
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 34.92,
+            "lower_pair": "ml_03_high_kw_weak",
+            "lower_label": 1,
+            "lower_score": 38.5
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 34.92,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 36.17
+          }
+        ]
+      },
+      "hybrid_60_40": {
+        "spearman_rho": 0.6766,
+        "within_job_pairwise_accuracy": 0.8333,
+        "pairwise_correct": 15,
+        "pairwise_total": 18,
+        "mean_by_label": {
+          "0": 5.89,
+          "1": 21.89,
+          "2": 23.78,
+          "3": 35.91
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_frontend",
+            "higher_pair": "fe_02_low_kw_semantic",
+            "higher_label": 3,
+            "higher_score": 20.42,
+            "lower_pair": "fe_04_negated",
+            "lower_label": 1,
+            "lower_score": 26.52
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 30.55,
+            "lower_pair": "ml_03_high_kw_weak",
+            "lower_label": 1,
+            "lower_score": 36.98
+          },
+          {
+            "job_id": "job_aiml",
+            "higher_pair": "ml_02_long_late",
+            "higher_label": 3,
+            "higher_score": 30.55,
+            "lower_pair": "ml_04_learning",
+            "lower_label": 1,
+            "lower_score": 31.66
+          }
+        ]
+      }
+    },
+    "test_split_metrics": {
+      "tfidf_only": {
+        "spearman_rho": 0.7621,
+        "within_job_pairwise_accuracy": 0.85,
+        "pairwise_correct": 17,
+        "pairwise_total": 20,
+        "mean_by_label": {
+          "0": 0.0,
+          "1": 14.56,
+          "2": 7.49,
+          "3": 19.88
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 3.5,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 24.34
+          },
+          {
+            "job_id": "job_devops",
+            "higher_pair": "ops_01_strong_aliases",
+            "higher_label": 3,
+            "higher_score": 8.03,
+            "lower_pair": "ops_02_optional_vs_mandatory",
+            "lower_label": 2,
+            "lower_score": 17.95
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 4.51,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 4.78
+          }
+        ]
+      },
+      "semantic_only": {
+        "spearman_rho": 0.8455,
+        "within_job_pairwise_accuracy": 0.9,
+        "pairwise_correct": 18,
+        "pairwise_total": 20,
+        "mean_by_label": {
+          "0": 16.24,
+          "1": 60.44,
+          "2": 47.35,
+          "3": 70.56
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 29.53,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 63.78
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 51.98,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 57.1
+          }
+        ]
+      },
+      "hybrid_30_70": {
+        "spearman_rho": 0.8455,
+        "within_job_pairwise_accuracy": 0.9,
+        "pairwise_correct": 18,
+        "pairwise_total": 20,
+        "mean_by_label": {
+          "0": 11.37,
+          "1": 46.67,
+          "2": 35.39,
+          "3": 55.36
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 21.72,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 51.95
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 37.74,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 41.4
+          }
+        ]
+      },
+      "hybrid_40_60_default": {
+        "spearman_rho": 0.8085,
+        "within_job_pairwise_accuracy": 0.9,
+        "pairwise_correct": 18,
+        "pairwise_total": 20,
+        "mean_by_label": {
+          "0": 9.75,
+          "1": 42.09,
+          "2": 31.41,
+          "3": 50.29
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 19.12,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 48.0
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 32.99,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 36.17
+          }
+        ]
+      },
+      "hybrid_50_50": {
+        "spearman_rho": 0.8085,
+        "within_job_pairwise_accuracy": 0.9,
+        "pairwise_correct": 18,
+        "pairwise_total": 20,
+        "mean_by_label": {
+          "0": 8.12,
+          "1": 37.5,
+          "2": 27.42,
+          "3": 45.22
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 16.52,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 44.06
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 28.24,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 30.94
+          }
+        ]
+      },
+      "hybrid_60_40": {
+        "spearman_rho": 0.7885,
+        "within_job_pairwise_accuracy": 0.85,
+        "pairwise_correct": 17,
+        "pairwise_total": 20,
+        "mean_by_label": {
+          "0": 6.5,
+          "1": 32.91,
+          "2": 23.43,
+          "3": 40.15
+        },
+        "ranking_errors": [
+          {
+            "job_id": "job_data",
+            "higher_pair": "de_02_partial",
+            "higher_label": 2,
+            "higher_score": 13.91,
+            "lower_pair": "de_03_negated_k8s",
+            "lower_label": 1,
+            "lower_score": 40.12
+          },
+          {
+            "job_id": "job_devops",
+            "higher_pair": "ops_01_strong_aliases",
+            "higher_label": 3,
+            "higher_score": 33.88,
+            "lower_pair": "ops_02_optional_vs_mandatory",
+            "lower_label": 2,
+            "lower_score": 34.87
+          },
+          {
+            "job_id": "job_entry",
+            "higher_pair": "swe_02_partial",
+            "higher_label": 2,
+            "higher_score": 23.5,
+            "lower_pair": "swe_03_learning",
+            "lower_label": 1,
+            "lower_score": 25.71
+          }
+        ]
+      }
+    },
+    "technical_token_checks": {
+      "cpp_vs_csharp_tfidf": 11.23,
+      "dotnet_vs_dotnet_tfidf": 11.23,
+      "dotnet_vs_java_tfidf": 0.0,
+      "java_vs_javascript_tfidf": 11.23
+    },
+    "scored_pairs": [
+      {
+        "pair_id": "be_01_strong",
+        "job_id": "job_backend",
+        "split": "dev",
+        "role": "Backend Engineering",
+        "relevance_label": 3,
+        "category": "strong",
+        "tags": [
+          "standard"
+        ],
+        "tfidf_only": 15.1,
+        "semantic_only": 83.22,
+        "hybrid_30_70": 62.78,
+        "hybrid_40_60_default": 55.97,
+        "hybrid_50_50": 49.16,
+        "hybrid_60_40": 42.35
+      },
+      {
+        "pair_id": "be_02_partial",
+        "job_id": "job_backend",
+        "split": "dev",
+        "role": "Backend Engineering",
+        "relevance_label": 2,
+        "category": "partial",
+        "tags": [
+          "adjacent_framework"
+        ],
+        "tfidf_only": 0.0,
+        "semantic_only": 59.44,
+        "hybrid_30_70": 41.61,
+        "hybrid_40_60_default": 35.66,
+        "hybrid_50_50": 29.72,
+        "hybrid_60_40": 23.78
+      },
+      {
+        "pair_id": "be_03_cpp_csharp",
+        "job_id": "job_backend",
+        "split": "dev",
+        "role": "Backend Engineering",
+        "relevance_label": 1,
+        "category": "weak",
+        "tags": [
+          "technical_token_collision"
+        ],
+        "tfidf_only": 0.0,
+        "semantic_only": 15.55,
+        "hybrid_30_70": 10.88,
+        "hybrid_40_60_default": 9.33,
+        "hybrid_50_50": 7.78,
+        "hybrid_60_40": 6.22
+      },
+      {
+        "pair_id": "be_04_unrelated",
+        "job_id": "job_backend",
+        "split": "dev",
+        "role": "Backend Engineering",
+        "relevance_label": 0,
+        "category": "unrelated",
+        "tags": [
+          "unrelated"
+        ],
+        "tfidf_only": 0.0,
+        "semantic_only": 11.99,
+        "hybrid_30_70": 8.39,
+        "hybrid_40_60_default": 7.19,
+        "hybrid_50_50": 6.0,
+        "hybrid_60_40": 4.8
+      },
+      {
+        "pair_id": "fe_01_strong",
+        "job_id": "job_frontend",
+        "split": "dev",
+        "role": "Frontend Development",
+        "relevance_label": 3,
+        "category": "strong",
+        "tags": [
+          "standard"
+        ],
+        "tfidf_only": 20.35,
+        "semantic_only": 64.64,
+        "hybrid_30_70": 51.35,
+        "hybrid_40_60_default": 46.92,
+        "hybrid_50_50": 42.5,
+        "hybrid_60_40": 38.07
+      },
+      {
+        "pair_id": "fe_02_low_kw_semantic",
+        "job_id": "job_frontend",
+        "split": "dev",
+        "role": "Frontend Development",
+        "relevance_label": 3,
+        "category": "strong",
+        "tags": [
+          "low_keyword_high_semantic"
+        ],
+        "tfidf_only": 2.76,
+        "semantic_only": 46.9,
+        "hybrid_30_70": 33.66,
+        "hybrid_40_60_default": 29.24,
+        "hybrid_50_50": 24.83,
+        "hybrid_60_40": 20.42
+      },
+      {
+        "pair_id": "fe_03_java_vs_js",
+        "job_id": "job_frontend",
+        "split": "dev",
+        "role": "Frontend Development",
+        "relevance_label": 1,
+        "category": "weak",
+        "tags": [
+          "java_vs_javascript"
+        ],
+        "tfidf_only": 1.51,
+        "semantic_only": 17.9,
+        "hybrid_30_70": 12.98,
+        "hybrid_40_60_default": 11.34,
+        "hybrid_50_50": 9.71,
+        "hybrid_60_40": 8.07
+      },
+      {
+        "pair_id": "fe_04_negated",
+        "job_id": "job_frontend",
+        "split": "dev",
+        "role": "Frontend Development",
+        "relevance_label": 1,
+        "category": "weak",
+        "tags": [
+          "negation"
+        ],
+        "tfidf_only": 11.3,
+        "semantic_only": 49.34,
+        "hybrid_30_70": 37.93,
+        "hybrid_40_60_default": 34.12,
+        "hybrid_50_50": 30.32,
+        "hybrid_60_40": 26.52
+      },
+      {
+        "pair_id": "ml_01_strong",
+        "job_id": "job_aiml",
+        "split": "dev",
+        "role": "AI/ML Engineering",
+        "relevance_label": 3,
+        "category": "strong",
+        "tags": [
+          "standard"
+        ],
+        "tfidf_only": 31.06,
+        "semantic_only": 73.75,
+        "hybrid_30_70": 60.94,
+        "hybrid_40_60_default": 56.67,
+        "hybrid_50_50": 52.41,
+        "hybrid_60_40": 48.14
+      },
+      {
+        "pair_id": "ml_02_long_late",
+        "job_id": "job_aiml",
+        "split": "dev",
+        "role": "AI/ML Engineering",
+        "relevance_label": 3,
+        "category": "strong",
+        "tags": [
+          "long_doc_late_qualifications"
+        ],
+        "tfidf_only": 13.07,
+        "semantic_only": 56.77,
+        "hybrid_30_70": 43.66,
+        "hybrid_40_60_default": 39.29,
+        "hybrid_50_50": 34.92,
+        "hybrid_60_40": 30.55
+      },
+      {
+        "pair_id": "ml_03_high_kw_weak",
+        "job_id": "job_aiml",
+        "split": "dev",
+        "role": "AI/ML Engineering",
+        "relevance_label": 1,
+        "category": "weak",
+        "tags": [
+          "high_keyword_weak_relevance"
+        ],
+        "tfidf_only": 30.88,
+        "semantic_only": 46.12,
+        "hybrid_30_70": 41.55,
+        "hybrid_40_60_default": 40.02,
+        "hybrid_50_50": 38.5,
+        "hybrid_60_40": 36.98
+      },
+      {
+        "pair_id": "ml_04_learning",
+        "job_id": "job_aiml",
+        "split": "dev",
+        "role": "AI/ML Engineering",
+        "relevance_label": 1,
+        "category": "weak",
+        "tags": [
+          "learning_only"
+        ],
+        "tfidf_only": 13.61,
+        "semantic_only": 58.73,
+        "hybrid_30_70": 45.19,
+        "hybrid_40_60_default": 40.68,
+        "hybrid_50_50": 36.17,
+        "hybrid_60_40": 31.66
+      },
+      {
+        "pair_id": "ml_05_unrelated",
+        "job_id": "job_aiml",
+        "split": "dev",
+        "role": "AI/ML Engineering",
+        "relevance_label": 0,
+        "category": "unrelated",
+        "tags": [
+          "unrelated"
+        ],
+        "tfidf_only": 0.0,
+        "semantic_only": 17.48,
+        "hybrid_30_70": 12.24,
+        "hybrid_40_60_default": 10.49,
+        "hybrid_50_50": 8.74,
+        "hybrid_60_40": 6.99
+      },
+      {
+        "pair_id": "de_01_strong",
+        "job_id": "job_data",
+        "split": "test",
+        "role": "Data Engineering",
+        "relevance_label": 3,
+        "category": "strong",
+        "tags": [
+          "standard"
+        ],
+        "tfidf_only": 32.78,
+        "semantic_only": 65.57,
+        "hybrid_30_70": 55.73,
+        "hybrid_40_60_default": 52.45,
+        "hybrid_50_50": 49.17,
+        "hybrid_60_40": 45.9
+      },
+      {
+        "pair_id": "de_02_partial",
+        "job_id": "job_data",
+        "split": "test",
+        "role": "Data Engineering",
+        "relevance_label": 2,
+        "category": "partial",
+        "tags": [
+          "partial_stack"
+        ],
+        "tfidf_only": 3.5,
+        "semantic_only": 29.53,
+        "hybrid_30_70": 21.72,
+        "hybrid_40_60_default": 19.12,
+        "hybrid_50_50": 16.52,
+        "hybrid_60_40": 13.91
+      },
+      {
+        "pair_id": "de_03_negated_k8s",
+        "job_id": "job_data",
+        "split": "test",
+        "role": "Data Engineering",
+        "relevance_label": 1,
+        "category": "weak",
+        "tags": [
+          "negation"
+        ],
+        "tfidf_only": 24.34,
+        "semantic_only": 63.78,
+        "hybrid_30_70": 51.95,
+        "hybrid_40_60_default": 48.0,
+        "hybrid_50_50": 44.06,
+        "hybrid_60_40": 40.12
+      },
+      {
+        "pair_id": "de_04_unrelated",
+        "job_id": "job_data",
+        "split": "test",
+        "role": "Data Engineering",
+        "relevance_label": 0,
+        "category": "unrelated",
+        "tags": [
+          "unrelated"
+        ],
+        "tfidf_only": 0.0,
+        "semantic_only": 14.55,
+        "hybrid_30_70": 10.19,
+        "hybrid_40_60_default": 8.73,
+        "hybrid_50_50": 7.28,
+        "hybrid_60_40": 5.82
+      },
+      {
+        "pair_id": "ops_01_strong_aliases",
+        "job_id": "job_devops",
+        "split": "test",
+        "role": "Cloud & DevOps",
+        "relevance_label": 3,
+        "category": "strong",
+        "tags": [
+          "synonyms_aliases"
+        ],
+        "tfidf_only": 8.03,
+        "semantic_only": 72.66,
+        "hybrid_30_70": 53.27,
+        "hybrid_40_60_default": 46.81,
+        "hybrid_50_50": 40.34,
+        "hybrid_60_40": 33.88
+      },
+      {
+        "pair_id": "ops_02_optional_vs_mandatory",
+        "job_id": "job_devops",
+        "split": "test",
+        "role": "Cloud & DevOps",
+        "relevance_label": 2,
+        "category": "partial",
+        "tags": [
+          "optional_only_match"
+        ],
+        "tfidf_only": 17.95,
+        "semantic_only": 60.25,
+        "hybrid_30_70": 47.56,
+        "hybrid_40_60_default": 43.33,
+        "hybrid_50_50": 39.1,
+        "hybrid_60_40": 34.87
+      },
+      {
+        "pair_id": "ops_03_partial",
+        "job_id": "job_devops",
+        "split": "test",
+        "role": "Cloud & DevOps",
+        "relevance_label": 2,
+        "category": "partial",
+        "tags": [
+          "partial_stack"
+        ],
+        "tfidf_only": 4.0,
+        "semantic_only": 47.65,
+        "hybrid_30_70": 34.55,
+        "hybrid_40_60_default": 30.19,
+        "hybrid_50_50": 25.82,
+        "hybrid_60_40": 21.46
+      },
+      {
+        "pair_id": "ops_04_cpp_csharp_trap",
+        "job_id": "job_devops",
+        "split": "test",
+        "role": "Cloud & DevOps",
+        "relevance_label": 0,
+        "category": "unrelated",
+        "tags": [
+          "technical_token_collision"
+        ],
+        "tfidf_only": 0.0,
+        "semantic_only": 21.33,
+        "hybrid_30_70": 14.93,
+        "hybrid_40_60_default": 12.8,
+        "hybrid_50_50": 10.66,
+        "hybrid_60_40": 8.53
+      },
+      {
+        "pair_id": "ops_05_unrelated",
+        "job_id": "job_devops",
+        "split": "test",
+        "role": "Cloud & DevOps",
+        "relevance_label": 0,
+        "category": "unrelated",
+        "tags": [
+          "unrelated"
+        ],
+        "tfidf_only": 0.0,
+        "semantic_only": 14.09,
+        "hybrid_30_70": 9.86,
+        "hybrid_40_60_default": 8.45,
+        "hybrid_50_50": 7.04,
+        "hybrid_60_40": 5.64
+      },
+      {
+        "pair_id": "swe_01_strong",
+        "job_id": "job_entry",
+        "split": "test",
+        "role": "Entry-Level SWE",
+        "relevance_label": 3,
+        "category": "strong",
+        "tags": [
+          "standard"
+        ],
+        "tfidf_only": 18.82,
+        "semantic_only": 73.46,
+        "hybrid_30_70": 57.07,
+        "hybrid_40_60_default": 51.6,
+        "hybrid_50_50": 46.14,
+        "hybrid_60_40": 40.68
+      },
+      {
+        "pair_id": "swe_02_partial",
+        "job_id": "job_entry",
+        "split": "test",
+        "role": "Entry-Level SWE",
+        "relevance_label": 2,
+        "category": "partial",
+        "tags": [
+          "adjacent_stack"
+        ],
+        "tfidf_only": 4.51,
+        "semantic_only": 51.98,
+        "hybrid_30_70": 37.74,
+        "hybrid_40_60_default": 32.99,
+        "hybrid_50_50": 28.24,
+        "hybrid_60_40": 23.5
+      },
+      {
+        "pair_id": "swe_03_learning",
+        "job_id": "job_entry",
+        "split": "test",
+        "role": "Entry-Level SWE",
+        "relevance_label": 1,
+        "category": "weak",
+        "tags": [
+          "learning_only"
+        ],
+        "tfidf_only": 4.78,
+        "semantic_only": 57.1,
+        "hybrid_30_70": 41.4,
+        "hybrid_40_60_default": 36.17,
+        "hybrid_50_50": 30.94,
+        "hybrid_60_40": 25.71
+      },
+      {
+        "pair_id": "swe_04_unrelated",
+        "job_id": "job_entry",
+        "split": "test",
+        "role": "Entry-Level SWE",
+        "relevance_label": 0,
+        "category": "unrelated",
+        "tags": [
+          "unrelated"
+        ],
+        "tfidf_only": 0.0,
+        "semantic_only": 15.0,
+        "hybrid_30_70": 10.5,
+        "hybrid_40_60_default": 9.0,
+        "hybrid_50_50": 7.5,
+        "hybrid_60_40": 6.0
+      }
+    ]
+  },
+  "skill_extraction": {
+    "cases_evaluated": 8,
+    "tp": 24,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "context_classification_accuracy": 1.0,
+    "context_correct": 24,
+    "context_total": 24,
+    "negation_exclusion_accuracy": 1.0,
+    "exclusion_correct": 5,
+    "exclusion_total": 5,
+    "case_results": [
+      {
+        "case_id": "sk_01_positive_aliases",
+        "predicted": [
+          "AWS",
+          "Kubernetes",
+          "Node.js",
+          "Python",
+          "React"
+        ],
+        "expected": [
+          "AWS",
+          "Kubernetes",
+          "Node.js",
+          "Python",
+          "React"
+        ],
+        "contexts": {
+          "AWS": "positive",
+          "Kubernetes": "positive",
+          "Node.js": "positive",
+          "Python": "positive",
+          "React": "positive"
+        },
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "sk_02_negation",
+        "predicted": [
+          "PostgreSQL",
+          "Python"
+        ],
+        "expected": [
+          "PostgreSQL",
+          "Python"
+        ],
+        "contexts": {
+          "PostgreSQL": "positive",
+          "Python": "positive"
+        },
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "sk_03_learning",
+        "predicted": [
+          "Git",
+          "PyTorch",
+          "Python",
+          "SQL"
+        ],
+        "expected": [
+          "Git",
+          "PyTorch",
+          "Python",
+          "SQL"
+        ],
+        "contexts": {
+          "Git": "positive",
+          "PyTorch": "learning",
+          "Python": "learning",
+          "SQL": "positive"
+        },
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "sk_04_java_js_cpp",
+        "predicted": [
+          "C++",
+          "JavaScript",
+          "TypeScript"
+        ],
+        "expected": [
+          "C++",
+          "JavaScript",
+          "TypeScript"
+        ],
+        "contexts": {
+          "C++": "positive",
+          "JavaScript": "positive",
+          "TypeScript": "positive"
+        },
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "sk_05_job_req_pref_notreq",
+        "predicted": [
+          "FastAPI",
+          "Python",
+          "Redis"
+        ],
+        "expected": [
+          "FastAPI",
+          "Python",
+          "Redis"
+        ],
+        "contexts": {
+          "FastAPI": "required",
+          "Python": "required",
+          "Redis": "preferred"
+        },
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "sk_06_ambiguous_mixed",
+        "predicted": [
+          "Docker"
+        ],
+        "expected": [
+          "Docker"
+        ],
+        "contexts": {
+          "Docker": "ambiguous"
+        },
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "sk_07_llm_nlp_rag",
+        "predicted": [
+          "Large Language Models",
+          "NLP",
+          "RAG"
+        ],
+        "expected": [
+          "Large Language Models",
+          "NLP",
+          "RAG"
+        ],
+        "contexts": {
+          "Large Language Models": "positive",
+          "NLP": "positive",
+          "RAG": "positive"
+        },
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "case_id": "sk_08_false_positives",
+        "predicted": [
+          "CSS",
+          "HTML",
+          "SQL"
+        ],
+        "expected": [
+          "CSS",
+          "HTML",
+          "SQL"
+        ],
+        "contexts": {
+          "CSS": "positive",
+          "HTML": "positive",
+          "SQL": "positive"
+        },
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      }
+    ]
+  }
+}

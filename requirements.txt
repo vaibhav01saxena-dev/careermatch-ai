@@ -1,0 +1,12 @@
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+sqlalchemy==2.1.9
+alembic==1.20.1
+pymupdf==2.2
+python-multipart==0.0.34
+scikit-learn==1.9.1
+onnxruntime==1.32.0
+tokenizers==0.23.3
+huggingface-hub==2.5.0
+numpy==2.5.5

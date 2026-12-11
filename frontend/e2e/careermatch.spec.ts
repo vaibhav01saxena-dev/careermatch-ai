@@ -1,0 +1,197 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * Build a minimal, valid single-page PDF containing the given ASCII text.
+ * Avoids relying on any static binary fixture on disk.
+ */
+function buildSyntheticPdfBuffer(lines: string[]): Buffer {
+  const escapedLines = lines
+    .map((line, i) => {
+      const safe = line.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+      const dy = i === 0 ? "720" : "-18";
+      const x = i === 0 ? "72" : "0";
+      return `${x} ${dy} Td (${safe}) Tj`;
+    })
+    .join("\n");
+
+  const streamBody = `BT\n/F1 11 Tf\n${escapedLines}\nET\n`;
+  const objs: string[] = [
+    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+    `4 0 obj\n<< /Length ${Buffer.byteLength(streamBody, "ascii")} >>\nstream\n${streamBody}endstream\nendobj\n`,
+    "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+  ];
+
+  let pdf = "%PDF-1.4\n";
+  const offsets: number[] = [0];
+  for (const obj of objs) {
+    offsets.push(Buffer.byteLength(pdf, "ascii"));
+    pdf += obj;
+  }
+  const xrefStart = Buffer.byteLength(pdf, "ascii");
+  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objs.length; i++) {
+    pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  }
+  pdf += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF\n`;
+  return Buffer.from(pdf, "ascii");
+}
+
+test.describe("CareerMatch AI End-to-End Verification", () => {
+  test("full user workflow: upload -> skills -> job -> match -> improvement -> history -> reload -> delete", async ({
+    page,
+  }) => {
+    const consoleErrors: string[] = [];
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+
+    // 1. Open Dashboard
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await expect(page.getByText("Resume & Job Matching Overview")).toBeVisible();
+    await expect(page.getByText("Semantic AI Ready")).toBeVisible({ timeout: 20000 });
+
+    // 2. Navigate to New Analysis and upload synthetic PDF
+    await page.getByRole("button", { name: "New Analysis" }).first().click();
+    const pdfBuffer = buildSyntheticPdfBuffer([
+      "Jane Doe | jane@example.com | 555-123-4567",
+      "Summary",
+      "Backend Python engineer.",
+      "Experience",
+      "- Worked on backend APIs using Python and FastAPI.",
+      "- Helped with PostgreSQL database queries.",
+      "Skills",
+      "Python, FastAPI, PostgreSQL",
+    ]);
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "e2e_synthetic_jane.pdf",
+      mimeType: "application/pdf",
+      buffer: pdfBuffer,
+    });
+
+    // 3. Review extracted text & skills
+    await expect(
+      page.getByRole("heading", { name: "e2e_synthetic_jane.pdf" })
+    ).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText("Extracted Skills (3)")).toBeVisible();
+    await page.getByRole("button", { name: /Continue to Job Details/i }).click();
+
+    // 4. Enter job title, company, and job description
+    await page.getByLabel(/Job Title/i).fill("Senior Cloud Python Engineer");
+    await page.getByLabel(/Company Name/i).fill("Acme E2E");
+    await page
+      .getByLabel(/Job Description/i)
+      .fill("Required: Python, FastAPI, Docker, and Kubernetes. Nice to have Redis.");
+    await page.getByRole("button", { name: /Analyze Job & Continue/i }).click();
+
+    // 5. Run hybrid AI matching
+    await expect(page.getByText("Ready to Run AI Matching")).toBeVisible();
+    await page.getByRole("button", { name: /Run AI Matching/i }).click();
+
+    // 6-8. View matching scores, actual job title/company, skills, and skill gaps
+    await expect(page.getByText("Combined Match Score")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText(/Senior Cloud Python Engineer \(Acme E2E\)/)).toBeVisible();
+    await expect(page.getByText("Hybrid (TF-IDF + Semantic AI)")).toBeVisible();
+    await expect(page.getByText("High Priority Gaps")).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/matching-results.png", fullPage: true });
+
+    // 9-13. Keyboard arrow navigation to Resume Improvement tab & copy bullet
+    const matchingTab = page.getByRole("tab", { name: /Match & Skill Gaps/i });
+    await matchingTab.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(
+      page.getByRole("tab", { name: /Resume Improvement & Roadmap/i })
+    ).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("button", { name: /Generate Improvement Report/i }).click();
+    await expect(
+      page.getByText("Resume Quality Score", { exact: true })
+    ).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText("Bullet Point Improvements")).toBeVisible();
+    await expect(page.getByText("Personalized Learning Roadmap")).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/resume-improvement.png", fullPage: true });
+
+    await page.getByRole("button", { name: "Copy" }).first().click();
+    await expect(page.getByText("Copied")).toBeVisible();
+
+    // 14-15. Open Resume Library & reuse resume
+    await page.getByRole("button", { name: "Resumes" }).first().click();
+    await expect(
+      page.getByRole("cell", { name: "e2e_synthetic_jane.pdf", exact: true })
+    ).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/resume-library.png", fullPage: true });
+    await page.getByRole("button", { name: "Use for Analysis" }).first().click();
+    await expect(page.getByText("Extracted Skills (3)")).toBeVisible();
+
+    // 16-18. Open Analysis History, reload browser, verify persistence, reopen report
+    await page.getByRole("button", { name: "History" }).first().click();
+    await expect(page.getByText("Senior Cloud Python Engineer").first()).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/analysis-history.png", fullPage: true });
+
+    await page.reload();
+    await page.getByRole("button", { name: "History" }).first().click();
+    await expect(page.getByText("Senior Cloud Python Engineer").first()).toBeVisible();
+    await page.getByRole("button", { name: "Open Report" }).first().click();
+    await expect(page.getByText("Combined Match Score")).toBeVisible();
+
+    // Capture populated workspace
+    await page.getByRole("button", { name: "Workspace" }).first().click();
+    await expect(page.getByText("Recent Analysis Reports")).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/dashboard.png", fullPage: true });
+
+    // 19. Delete test resume (cascades analyses & reports)
+    await page.getByRole("button", { name: "Resumes" }).first().click();
+    await page.getByRole("button", { name: "Delete e2e_synthetic_jane.pdf" }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByText("No Persisted Resumes Found")).toBeVisible({ timeout: 10000 });
+
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test("error handling, fixed dark theme, keyboard focus, and responsive viewports", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.localStorage.setItem("careermatch-theme", "light");
+    });
+    await page.goto("/");
+
+    // Validation checks on New Analysis
+    await page.getByRole("button", { name: "New Analysis" }).first().click();
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "invalid.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("not a pdf"),
+    });
+    await expect(page.getByText("Only PDF (.pdf) files are supported.")).toBeVisible();
+
+    // Fixed dark theme (no theme switcher, stored light preference ignored)
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(
+      page.getByRole("button", { name: /Switch to (dark|light) mode/i })
+    ).toHaveCount(0);
+
+    // Responsive overflow checks at Desktop, Laptop, Tablet, Mobile
+    for (const vp of [
+      { width: 1920, height: 1080 },
+      { width: 1366, height: 768 },
+      { width: 768, height: 1024 },
+      { width: 375, height: 812 },
+    ]) {
+      await page.setViewportSize(vp);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth
+      );
+      expect(overflow, `Horizontal overflow at ${vp.width}x${vp.height}`).toBe(false);
+    }
+
+    // Mobile drawer navigation
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(page.getByText("Backend Connection")).toBeVisible();
+    await expect(page.getByText("Appearance & Theme")).toHaveCount(0);
+  });
+});
