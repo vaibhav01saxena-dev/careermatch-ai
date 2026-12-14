@@ -4,6 +4,12 @@ A local-first resume intelligence and job-matching workspace built with **FastAP
 
 CareerMatch AI helps software engineers compare PDF resumes against target job descriptions using lexical overlap, token-aware semantic embeddings, context-aware skill extraction, and conservative, evidence-backed resume improvement suggestions.
 
+- **Live Public App (Vercel)**: <https://careermatch-ai-theta.vercel.app>
+- **Live Backend API (Render Free)**: <https://careermatch-ai-api-x5nc.onrender.com>
+- **Source Code (AGPL-3.0)**: <https://github.com/vaibhav01saxena-dev/careermatch-ai>
+
+> **Public Hosting Note**: The backend runs on Render's Free tier (`512 MB` RAM) and sleeps after inactivity (~30–60s cold start on the first request). Uploaded resumes and analysis records are isolated to your signed anonymous session and automatically expire after `60 minutes` (or immediately via **Delete Session Data**).
+
 ---
 
 ## Problem Statement
@@ -189,16 +195,16 @@ npm.cmd run test:e2e
 
 CareerMatch AI supports zero-cost public portfolio deployment with an isolated, backend-enforced public session mode (`CAREERMATCH_DEMO_MODE=true`) while preserving full local functionality:
 
-- **Frontend (`frontend/vercel.json`)**: Static Vite SPA build configured with root directory `frontend`, output `dist`, and `VITE_API_BASE_URL` pointing to the deployed backend origin.
-- **Backend (`render.yaml`)**: Single-worker Uvicorn/FastAPI deployment (`--workers 1`, `OMP_NUM_THREADS=2`, `CAREERMATCH_MAX_CONCURRENT_INFERENCE=2`) using minimal ONNX CPU dependencies (`requirements.txt`). During build, `scripts/download_model.py` fetches only the pinned ONNX model and tokenizer files.
+- **Frontend (`frontend/vercel.json`)**: Deployed on Vercel Hobby (<https://careermatch-ai-theta.vercel.app>) as a static Vite SPA build (`frontend` root directory, `dist` output) with `VITE_API_BASE_URL=https://careermatch-ai-api-x5nc.onrender.com`.
+- **Backend (`render.yaml`)**: Deployed on Render Free (<https://careermatch-ai-api-x5nc.onrender.com>) using single-worker Uvicorn/FastAPI (`--workers 1`, `OMP_NUM_THREADS=2`, `CAREERMATCH_MAX_CONCURRENT_INFERENCE=2`) and minimal ONNX CPU dependencies (`requirements.txt`). During build, `scripts/download_model.py` fetches only the pinned ONNX model and tokenizer files.
 - **Personal Resume Uploads + Sample Resumes**: Public visitors can upload their own PDF resumes (up to `5 MB` and `10 pages`) or select one of three shared read-only synthetic sample resumes (`demo_backend_jordan`, `demo_ml_priya`, `demo_fullstack_sam`).
 - **Signed Anonymous Sessions**: Every private resource endpoint requires a server-issued HMAC-SHA256 signed `X-Demo-Session` credential backed by the `demo_sessions` table. Client-invented or forged session tokens are rejected with HTTP `401`.
 - **Temporary Retention & Immediate Deletion**: Public uploads, extracted text, job descriptions, matching analyses, and improvement reports expire automatically after `CAREERMATCH_DEMO_SESSION_TTL_MINUTES` (default `60` minutes) via periodic background cleanup and request-time purging. Visitors can also delete all their session data immediately via `DELETE /api/v1/sessions/current` or the **Delete Session Data** button in the Resume Library.
 - **Public Resource Limits**: Enforces per-session resume caps (`5`), per-session analysis caps (`20`), global upload storage caps (`100 MB`), and separate rate limits for session creation, PDF uploads, and inference operations.
 - **Public Privacy Limitations**: Uploaded resumes in public mode are processed on the hosted backend (not client-only) and stored temporarily on ephemeral disk; resume text is never sent to external generative AI APIs. Free-tier instances sleep after inactivity (~30–60s cold start) and reset ephemeral `/tmp` storage on redeploy.
 - **Required Cloud Environment Variables**:
-  - Backend (Render): `CAREERMATCH_DEMO_MODE=true`, `CAREERMATCH_DEMO_SESSION_SECRET`, `CAREERMATCH_CORS_ORIGINS`, `CAREERMATCH_DATABASE_URL`, `CAREERMATCH_UPLOAD_DIR`, `CAREERMATCH_MODEL_CACHE_DIR`, `OMP_NUM_THREADS=2`, `CAREERMATCH_MAX_CONCURRENT_INFERENCE=2`.
-  - Frontend (Vercel): `VITE_API_BASE_URL=https://your-backend.onrender.com`.
+  - Backend (Render): `CAREERMATCH_DEMO_MODE=true`, `CAREERMATCH_DEMO_SESSION_SECRET`, `CAREERMATCH_CORS_ORIGINS=https://careermatch-ai-theta.vercel.app`, `CAREERMATCH_DATABASE_URL`, `CAREERMATCH_UPLOAD_DIR`, `CAREERMATCH_MODEL_CACHE_DIR`, `OMP_NUM_THREADS=2`, `CAREERMATCH_MAX_CONCURRENT_INFERENCE=2`.
+  - Frontend (Vercel): `VITE_API_BASE_URL=https://careermatch-ai-api-x5nc.onrender.com`.
 
 ---
 
