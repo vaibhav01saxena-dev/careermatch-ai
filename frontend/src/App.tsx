@@ -37,10 +37,12 @@ export function App() {
         activePage={state.activePage}
         onNavigate={state.setActivePage}
         backendHealth={state.backendHealth}
+        connectionStatus={state.connectionStatus}
         healthError={state.healthError}
         modelStatus={state.modelStatus}
         isCheckingModel={state.isCheckingModel}
         onRefreshModelStatus={() => void state.refreshModelStatus()}
+        onRetryConnection={() => void state.refreshHealth()}
         errorMessage={state.errorMessage}
         onClearError={state.clearError}
       >
@@ -146,6 +148,7 @@ export function App() {
             <SettingsPage
               rootInfo={state.rootInfo}
               backendHealth={state.backendHealth}
+              connectionStatus={state.connectionStatus}
               healthError={state.healthError}
               modelStatus={state.modelStatus}
               isCheckingModel={state.isCheckingModel}

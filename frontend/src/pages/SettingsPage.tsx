@@ -2,6 +2,7 @@ import { Cpu, RefreshCw, Server, ShieldCheck } from "lucide-react";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import type {
+  BackendConnectionStatus,
   HealthResponse,
   ModelStatusResponse,
   RootResponse,
@@ -10,6 +11,7 @@ import type {
 interface SettingsPageProps {
   rootInfo: RootResponse | null;
   backendHealth: HealthResponse | null;
+  connectionStatus: BackendConnectionStatus;
   healthError: string | null;
   modelStatus: ModelStatusResponse | null;
   isCheckingModel: boolean;
@@ -20,12 +22,74 @@ interface SettingsPageProps {
 export function SettingsPage({
   rootInfo,
   backendHealth,
+  connectionStatus,
   healthError,
   modelStatus,
   isCheckingModel,
   onRefreshHealth,
   onRefreshModel,
 }: SettingsPageProps) {
+  const modelDiagnostic = (() => {
+    if (connectionStatus === "starting") {
+      return {
+        badgeVariant: "amber" as const,
+        readinessLabel: "Starting AI engine",
+        modelName: "—",
+        backendName: "Pending",
+        cacheLabel: "Pending",
+        message: "Waiting for the hosted backend service to finish starting.",
+      };
+    }
+    if (connectionStatus === "unreachable" || !backendHealth) {
+      return {
+        badgeVariant: "rose" as const,
+        readinessLabel: "Unknown (Backend unreachable)",
+        modelName: "—",
+        backendName: "Unknown",
+        cacheLabel: "Unknown",
+        message:
+          "Model status cannot be verified while the backend is unreachable.",
+      };
+    }
+    if (isCheckingModel && !modelStatus) {
+      return {
+        badgeVariant: "amber" as const,
+        readinessLabel: "Checking...",
+        modelName: "—",
+        backendName: "Checking...",
+        cacheLabel: "Checking...",
+        message: "Querying backend semantic model readiness...",
+      };
+    }
+    if (!modelStatus) {
+      return {
+        badgeVariant: "amber" as const,
+        readinessLabel: "Unknown",
+        modelName: "—",
+        backendName: "Unknown",
+        cacheLabel: "Unknown",
+        message: "Semantic model readiness has not been retrieved yet.",
+      };
+    }
+    if (modelStatus.ready) {
+      return {
+        badgeVariant: "emerald" as const,
+        readinessLabel: "Ready",
+        modelName: modelStatus.model_name,
+        backendName: modelStatus.backend ?? "onnxruntime-cpu",
+        cacheLabel: modelStatus.cached_locally ? "Cached" : "Not cached",
+        message: modelStatus.message,
+      };
+    }
+    return {
+      badgeVariant: "amber" as const,
+      readinessLabel: "Unavailable (Lexical Fallback)",
+      modelName: modelStatus.model_name,
+      backendName: modelStatus.backend ?? "None",
+      cacheLabel: modelStatus.cached_locally ? "Cached" : "Not cached",
+      message: modelStatus.message,
+    };
+  })();
   return (
     <div className="space-y-5">
       <div className="border-b border-[var(--border-subtle)] pb-4">
@@ -50,11 +114,18 @@ export function SettingsPage({
           </div>
           <button
             type="button"
+            disabled={connectionStatus === "starting"}
             onClick={onRefreshHealth}
-            className="inline-flex h-7 items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-[12px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)]"
+            className="inline-flex h-7 items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-[12px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] disabled:opacity-50"
           >
-            <RefreshCw className="h-3 w-3" />
-            <span>Recheck</span>
+            <RefreshCw
+              className={`h-3 w-3 ${
+                connectionStatus === "starting" ? "animate-spin" : ""
+              }`}
+            />
+            <span>
+              {connectionStatus === "unreachable" ? "Retry" : "Recheck"}
+            </span>
           </button>
         </div>
 
@@ -62,8 +133,18 @@ export function SettingsPage({
           <div className="flex items-center justify-between py-2">
             <dt className="text-[var(--text-secondary)]">Status</dt>
             <dd>
-              <Badge variant={backendHealth?.status ? "emerald" : "rose"}>
-                {backendHealth?.status || "unreachable"}
+              <Badge
+                variant={
+                  connectionStatus === "connected" && backendHealth?.status
+                    ? "emerald"
+                    : connectionStatus === "starting"
+                    ? "amber"
+                    : "rose"
+                }
+              >
+                {connectionStatus === "starting"
+                  ? "starting"
+                  : backendHealth?.status || "unreachable"}
               </Badge>
             </dd>
           </div>
@@ -96,7 +177,7 @@ export function SettingsPage({
           </div>
           <button
             type="button"
-            disabled={isCheckingModel}
+            disabled={isCheckingModel || connectionStatus !== "connected"}
             onClick={onRefreshModel}
             className="inline-flex h-7 items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 text-[12px] font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent)] disabled:opacity-50"
           >
@@ -111,35 +192,33 @@ export function SettingsPage({
           <div className="flex items-center justify-between py-2">
             <dt className="text-[var(--text-secondary)]">Readiness</dt>
             <dd>
-              <Badge variant={modelStatus?.ready ? "emerald" : "amber"}>
-                {modelStatus?.ready
-                  ? "Ready"
-                  : "Unavailable (Lexical Fallback)"}
+              <Badge variant={modelDiagnostic.badgeVariant}>
+                {modelDiagnostic.readinessLabel}
               </Badge>
             </dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-2">
             <dt className="text-[var(--text-secondary)]">Model</dt>
             <dd className="truncate font-mono text-[12.5px] text-[var(--text-primary)]">
-              {modelStatus?.model_name ?? "—"}
+              {modelDiagnostic.modelName}
             </dd>
           </div>
           <div className="flex items-center justify-between py-2">
             <dt className="text-[var(--text-secondary)]">Inference Engine</dt>
             <dd className="font-mono text-[12.5px] text-[var(--text-primary)]">
-              {modelStatus?.backend ?? "None"}
+              {modelDiagnostic.backendName}
             </dd>
           </div>
           <div className="flex items-center justify-between py-2">
             <dt className="text-[var(--text-secondary)]">Local Model Cache</dt>
             <dd className="font-medium text-[var(--text-primary)]">
-              {modelStatus?.cached_locally ? "Cached" : "Not cached"}
+              {modelDiagnostic.cacheLabel}
             </dd>
           </div>
         </dl>
-        {modelStatus?.message && (
+        {modelDiagnostic.message && (
           <p className="mt-2 text-[12px] text-[var(--text-secondary)]">
-            {modelStatus.message}
+            {modelDiagnostic.message}
           </p>
         )}
       </Card>

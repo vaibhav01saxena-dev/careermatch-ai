@@ -6,6 +6,8 @@ export type PageRoute =
   | "history"
   | "settings";
 
+export type BackendConnectionStatus = "starting" | "connected" | "unreachable";
+
 export interface RootResponse {
   name: string;
   version: string;

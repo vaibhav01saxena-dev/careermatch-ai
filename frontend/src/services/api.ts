@@ -75,18 +75,30 @@ export async function fetchCurrentSession(): Promise<SessionStatusResponse> {
   return data;
 }
 
+let pendingSessionPromise: Promise<void> | null = null;
+
 export async function ensurePublicSession(): Promise<void> {
   if (typeof window === "undefined") return;
-  const existing = window.sessionStorage.getItem(DEMO_SESSION_KEY);
-  if (existing) {
-    try {
-      await fetchCurrentSession();
-      return;
-    } catch {
-      window.sessionStorage.removeItem(DEMO_SESSION_KEY);
-    }
+  if (pendingSessionPromise) {
+    return pendingSessionPromise;
   }
-  await createPublicSession();
+  pendingSessionPromise = (async () => {
+    const existing = window.sessionStorage.getItem(DEMO_SESSION_KEY);
+    if (existing) {
+      try {
+        await fetchCurrentSession();
+        return;
+      } catch {
+        window.sessionStorage.removeItem(DEMO_SESSION_KEY);
+      }
+    }
+    await createPublicSession();
+  })();
+  try {
+    await pendingSessionPromise;
+  } finally {
+    pendingSessionPromise = null;
+  }
 }
 
 export async function deleteCurrentSession(): Promise<SessionDeleteResponse> {

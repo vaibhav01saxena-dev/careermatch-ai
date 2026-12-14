@@ -1,15 +1,22 @@
 import { useState, type ReactNode } from "react";
-import { AlertCircle, Menu, RefreshCw, X } from "lucide-react";
-import type { HealthResponse, ModelStatusResponse, PageRoute } from "../types/api";
+import { AlertCircle, Loader2, Menu, RefreshCw, X } from "lucide-react";
+import type {
+  BackendConnectionStatus,
+  HealthResponse,
+  ModelStatusResponse,
+  PageRoute,
+} from "../types/api";
 
 interface DashboardLayoutProps {
   activePage: PageRoute;
   onNavigate: (page: PageRoute) => void;
   backendHealth: HealthResponse | null;
+  connectionStatus: BackendConnectionStatus;
   healthError: string | null;
   modelStatus: ModelStatusResponse | null;
   isCheckingModel: boolean;
   onRefreshModelStatus: () => void;
+  onRetryConnection: () => void;
   errorMessage: string | null;
   onClearError: () => void;
   children: ReactNode;
@@ -28,15 +35,62 @@ export function DashboardLayout({
   activePage,
   onNavigate,
   backendHealth,
+  connectionStatus,
   healthError,
   modelStatus,
   isCheckingModel,
   onRefreshModelStatus,
+  onRetryConnection,
   errorMessage,
   onClearError,
   children,
 }: DashboardLayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const statusInfo = (() => {
+    if (connectionStatus === "starting") {
+      return {
+        label: "Starting AI Engine...",
+        dotClass: "bg-[var(--warning)] animate-pulse",
+        title: "Waking hosted backend and initializing inference engine",
+      };
+    }
+    if (connectionStatus === "unreachable" || !backendHealth?.api_status) {
+      return {
+        label: "API Offline",
+        dotClass: "bg-[var(--error)]",
+        title: healthError
+          ? `Backend unreachable: ${healthError}`
+          : "Backend unreachable",
+      };
+    }
+    if (isCheckingModel && !modelStatus) {
+      return {
+        label: "Checking Model...",
+        dotClass: "bg-[var(--warning)] animate-pulse",
+        title: "Checking semantic model readiness",
+      };
+    }
+    if (!modelStatus) {
+      return {
+        label: "Model Status Unknown",
+        dotClass: "bg-[var(--warning)]",
+        title: "Could not retrieve semantic model status",
+      };
+    }
+    if (modelStatus.ready) {
+      return {
+        label: "Semantic AI Ready",
+        dotClass: "bg-[var(--success)]",
+        title: modelStatus.message,
+      };
+    }
+    return {
+      label: "Lexical Fallback",
+      dotClass: "bg-[var(--warning)]",
+      title: modelStatus.message,
+    };
+  })();
 
   const handleSelect = (page: PageRoute) => {
     onNavigate(page);
@@ -131,41 +185,39 @@ export function DashboardLayout({
             {/* Compact Inference Engine Status */}
             <div className="hidden items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[12px] font-medium sm:inline-flex">
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  !backendHealth?.api_status
-                    ? "bg-[var(--error)]"
-                    : modelStatus?.ready
-                    ? "bg-[var(--success)]"
-                    : "bg-[var(--warning)]"
-                }`}
+                className={`h-1.5 w-1.5 rounded-full ${statusInfo.dotClass}`}
                 aria-hidden="true"
               />
               <button
                 type="button"
                 onClick={() => handleSelect("settings")}
                 className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                title={
-                  healthError
-                    ? `API offline: ${healthError}`
-                    : modelStatus?.message ?? "Checking inference engine"
-                }
+                title={statusInfo.title}
               >
-                {!backendHealth?.api_status
-                  ? "API Offline"
-                  : modelStatus?.ready
-                  ? "Semantic AI Ready"
-                  : "Lexical Mode"}
+                {statusInfo.label}
               </button>
               <button
                 type="button"
-                onClick={onRefreshModelStatus}
-                disabled={isCheckingModel}
+                onClick={
+                  connectionStatus === "connected"
+                    ? onRefreshModelStatus
+                    : onRetryConnection
+                }
+                disabled={isCheckingModel || connectionStatus === "starting"}
                 className="ml-0.5 rounded p-0.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50"
                 aria-label="Refresh AI model status"
-                title="Refresh model status"
+                title={
+                  connectionStatus === "connected"
+                    ? "Refresh model status"
+                    : "Retry backend connection"
+                }
               >
                 <RefreshCw
-                  className={`h-3 w-3 ${isCheckingModel ? "animate-spin" : ""}`}
+                  className={`h-3 w-3 ${
+                    isCheckingModel || connectionStatus === "starting"
+                      ? "animate-spin"
+                      : ""
+                  }`}
                 />
               </button>
             </div>
@@ -222,14 +274,15 @@ export function DashboardLayout({
             <div className="mt-2 flex items-center justify-between border-t border-[var(--border-subtle)] px-3 py-2.5 text-[12px] text-[var(--text-secondary)]">
               <span className="flex items-center gap-2">
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    modelStatus?.ready ? "bg-[var(--success)]" : "bg-[var(--warning)]"
-                  }`}
+                  className={`h-1.5 w-1.5 rounded-full ${statusInfo.dotClass}`}
                 />
-                {modelStatus?.ready ? "Semantic AI Ready" : "Lexical Mode"}
+                {statusInfo.label}
               </span>
               <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                API: {backendHealth?.api_status || "offline"}
+                API:{" "}
+                {connectionStatus === "starting"
+                  ? "starting"
+                  : backendHealth?.api_status || "offline"}
               </span>
             </div>
           </nav>
@@ -239,6 +292,43 @@ export function DashboardLayout({
       {/* Main Content */}
       <main className="flex-1">
         <div className={`mx-auto w-full px-4 py-6 sm:px-6 lg:px-8 ${containerWidth}`}>
+          {connectionStatus === "starting" && (
+            <div
+              role="status"
+              data-testid="backend-starting-banner"
+              className="mb-5 flex items-center gap-2.5 rounded-md border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2.5 text-[13px] text-[var(--warning)]"
+            >
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+              <span>
+                Starting AI engine — waking the hosted backend service. This can
+                take up to a minute after inactivity.
+              </span>
+            </div>
+          )}
+
+          {connectionStatus === "unreachable" && (
+            <div
+              role="alert"
+              data-testid="backend-unreachable-banner"
+              className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--error-border)] bg-[var(--error-tint)] px-3.5 py-2.5 text-[13px] text-[var(--error)]"
+            >
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>
+                  {healthError ||
+                    "Unable to reach the CareerMatch AI backend service."}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={onRetryConnection}
+                className="inline-flex h-7 items-center gap-1.5 rounded border border-[var(--error-border)] bg-[var(--bg-surface)] px-2.5 text-[12px] font-medium text-[var(--text-primary)] hover:border-[var(--accent)]"
+              >
+                <RefreshCw className="h-3 w-3" />
+                <span>Retry Connection</span>
+              </button>
+            </div>
+          )}
           {errorMessage && (
             <div
               role="alert"

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AxiosError } from "axios";
 import type { ToastItem } from "../components/ToastContainer";
 import {
   analyzeJobDescription,
@@ -23,6 +24,7 @@ import {
 } from "../services/api";
 import type {
   AnalysisHistoryItem,
+  BackendConnectionStatus,
   HealthResponse,
   ImprovementReportResponse,
   JobAnalyzeRequest,
@@ -78,9 +80,12 @@ export function useCareerMatchState() {
   }, [activePage]);
   const [rootInfo, setRootInfo] = useState<RootResponse | null>(null);
   const [backendHealth, setBackendHealth] = useState<HealthResponse | null>(null);
+  const [connectionStatus, setConnectionStatus] =
+    useState<BackendConnectionStatus>("starting");
   const [healthError, setHealthError] = useState<string | null>(null);
   const [modelStatus, setModelStatus] = useState<ModelStatusResponse | null>(null);
   const [isCheckingModel, setIsCheckingModel] = useState<boolean>(false);
+  const healthInFlightRef = useRef<Promise<void> | null>(null);
 
   const [resumeUpload, setResumeUpload] = useState<ResumeUploadResponse | null>(null);
   const [resumeSkills, setResumeSkills] = useState<SkillExtractionResponse | null>(null);
@@ -236,13 +241,59 @@ export function useCareerMatchState() {
   );
 
   const refreshHealth = useCallback(async () => {
-    try {
-      const [health, root] = await Promise.all([
-        checkBackendHealth(),
-        fetchRootInfo(),
-      ]);
+    if (healthInFlightRef.current) {
+      return healthInFlightRef.current;
+    }
+
+    const run = (async () => {
+      const retryDelaysMs = [0, 3000, 5000, 8000, 12000];
+      setConnectionStatus("starting");
+      setHealthError(null);
+
+      let health: HealthResponse | null = null;
+      let root: RootResponse | null = null;
+      let lastError: unknown = null;
+
+      for (let attempt = 0; attempt < retryDelaysMs.length; attempt++) {
+        if (retryDelaysMs[attempt] > 0) {
+          await new Promise((resolve) =>
+            window.setTimeout(resolve, retryDelaysMs[attempt])
+          );
+        }
+        try {
+          const [h, r] = await Promise.all([
+            checkBackendHealth(),
+            fetchRootInfo(),
+          ]);
+          health = h;
+          root = r;
+          lastError = null;
+          break;
+        } catch (err) {
+          lastError = err;
+          const isTransient =
+            err instanceof AxiosError &&
+            (err.code === "ECONNABORTED" ||
+              err.code === "ERR_NETWORK" ||
+              (err.response?.status !== undefined &&
+                [502, 503, 504].includes(err.response.status)));
+          if (!isTransient || attempt === retryDelaysMs.length - 1) {
+            break;
+          }
+        }
+      }
+
+      if (!health || !root) {
+        setBackendHealth(null);
+        setModelStatus(null);
+        setConnectionStatus("unreachable");
+        setHealthError(extractApiErrorMessage(lastError));
+        return;
+      }
+
       setBackendHealth(health);
       setRootInfo(root);
+      setConnectionStatus("connected");
       setHealthError(null);
       if (health.demo_mode) {
         await ensurePublicSession();
@@ -299,10 +350,13 @@ export function useCareerMatchState() {
           setActivePage("dashboard");
         }
       }
-    } catch (err) {
-      setBackendHealth(null);
-      setModelStatus(null);
-      setHealthError(extractApiErrorMessage(err));
+    })();
+
+    healthInFlightRef.current = run;
+    try {
+      await run;
+    } finally {
+      healthInFlightRef.current = null;
     }
   }, [refreshModelStatus, refreshResumes, refreshHistory]);
 
@@ -599,6 +653,7 @@ export function useCareerMatchState() {
     setActivePage,
     rootInfo,
     backendHealth,
+    connectionStatus,
     healthError,
     refreshHealth,
     modelStatus,
