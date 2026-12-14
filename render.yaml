@@ -41,4 +41,4 @@ services:
       - key: HF_HUB_OFFLINE
         value: "1"
       - key: CAREERMATCH_CORS_ORIGINS
-        value: "https://careermatch-ai.vercel.app"
+        value: "https://careermatch-ai-theta.vercel.app"
