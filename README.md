@@ -6,7 +6,6 @@ CareerMatch AI helps software engineers compare PDF resumes against target job d
 
 - **Live Public App & API (Vercel Hobby, unified origin)**: <https://careermatch-ai-theta.vercel.app>
 - **Database & Private PDF Storage**: Supabase Free PostgreSQL (`us-east-1`, RLS enabled with 0 public policies) + private `careermatch-resumes` bucket (`5 MB` PDF max, signed direct upload past Vercel's `4.5 MB` body cap)
-- **Rollback Backend (Render Free, preserved)**: <https://careermatch-ai-api-x5nc.onrender.com>
 - **Source Code (AGPL-3.0)**: <https://github.com/vaibhav01saxena-dev/careermatch-ai>
 
 > **Public Retention Policy**: Uploaded resumes, extracted text, job descriptions, matching analyses, and improvement reports are isolated to a server-signed anonymous session (`X-Demo-Session`) and expire automatically after **`60 minutes`** (rejected immediately with HTTP `401` on expiry). Physical deletion runs via Supabase `pg_cron` targeting every **5 minutes** (with retryable `pending_storage_deletions` tracking if Storage deletion fails, and daily Vercel cron backup), so real-world physical cleanup window is typically **60–65 minutes** (plus any platform cron delay). Visitors can also delete all their data immediately via **Delete Session Data**.
@@ -194,7 +193,7 @@ npm.cmd run test:e2e
 
 ## Cloud Deployment & Public Mode (Unified Vercel + Supabase)
 
-CareerMatch AI deploys as a single-origin full-stack app on **Vercel Hobby** (`vercel.json` + `api/index.py` + `frontend/dist`) backed by **Supabase Free** (PostgreSQL + private Storage), while preserving local SQLite mode and `render.yaml` for rollback:
+CareerMatch AI deploys as a single-origin full-stack app on **Vercel Hobby** (`vercel.json` + `api/index.py` + `frontend/dist`) backed by **Supabase Free** (PostgreSQL + private Storage), while preserving local SQLite mode:
 
 - **Unified Vercel Hosting (`vercel.json`, `api/index.py`)**: Serves the React/Vite SPA (`frontend/dist`) and FastAPI serverless backend (`api/index.py`, ASGI path restoration) under <https://careermatch-ai-theta.vercel.app>. Requires `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` because the Linux ONNX + PyMuPDF + scikit-learn + bundled `all-MiniLM-L6-v2` runtime is **`557.46 MB`** uncompressed (exceeding the standard `500 MB` limit, well within Large Functions' `5 GB` Hobby beta limit).
 - **Build-Time Pinned Model (`scripts/download_model.py`)**: Fetches only the required pinned ONNX model and tokenizer files during build (with zero-dependency `urllib` fallback), so invocations never download the model at runtime.
@@ -204,7 +203,6 @@ CareerMatch AI deploys as a single-origin full-stack app on **Vercel Hobby** (`v
 - **Required Production Environment Variables (Vercel)**:
   - `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`, `CAREERMATCH_DEMO_MODE=true`, `CAREERMATCH_DEMO_SESSION_TTL_MINUTES=60`, `CAREERMATCH_DEMO_SESSION_SECRET`, `CAREERMATCH_DATABASE_URL`, `CAREERMATCH_SUPABASE_URL`, `CAREERMATCH_SUPABASE_SERVICE_ROLE_KEY`, `CAREERMATCH_SUPABASE_STORAGE_BUCKET=careermatch-resumes`, `CAREERMATCH_CORS_ORIGINS=https://careermatch-ai-theta.vercel.app`, `CRON_SECRET`, `OMP_NUM_THREADS=2`, `CAREERMATCH_MAX_CONCURRENT_INFERENCE=2`, `HF_HUB_OFFLINE=1`.
   - Leave `VITE_API_BASE_URL` **unset** in Vercel production so the frontend uses same-origin `/api/...`.
-- **Rollback Option**: The existing Render Free deployment ([render.yaml](render.yaml), <https://careermatch-ai-api-x5nc.onrender.com>) remains preserved as a rollback option.
 
 ---
 
