@@ -8,19 +8,60 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[3]
+IS_VERCEL_SERVERLESS: bool = os.getenv("VERCEL") == "1" or bool(
+    os.getenv("VERCEL_ENV")
+)
+_DEFAULT_DATA_ROOT: Path = (
+    Path("/tmp/careermatch_data") if IS_VERCEL_SERVERLESS else (PROJECT_ROOT / "data")
+)
+
 DEFAULT_UPLOAD_DIR: Path = Path(
-    os.getenv("CAREERMATCH_UPLOAD_DIR", str(PROJECT_ROOT / "data" / "uploads"))
+    os.getenv("CAREERMATCH_UPLOAD_DIR", str(_DEFAULT_DATA_ROOT / "uploads"))
 )
 DEFAULT_JOBS_DIR: Path = Path(
-    os.getenv("CAREERMATCH_JOBS_DIR", str(PROJECT_ROOT / "data" / "jobs"))
+    os.getenv("CAREERMATCH_JOBS_DIR", str(_DEFAULT_DATA_ROOT / "jobs"))
 )
 DEFAULT_ANALYSES_DIR: Path = Path(
-    os.getenv("CAREERMATCH_ANALYSES_DIR", str(PROJECT_ROOT / "data" / "analyses"))
+    os.getenv("CAREERMATCH_ANALYSES_DIR", str(_DEFAULT_DATA_ROOT / "analyses"))
 )
 DEFAULT_MODEL_CACHE_DIR: Path = Path(
     os.getenv("CAREERMATCH_MODEL_CACHE_DIR", str(PROJECT_ROOT / "data" / "models"))
 )
-DEFAULT_DB_PATH: Path = PROJECT_ROOT / "data" / "db" / "careermatch.db"
+DEFAULT_DB_PATH: Path = _DEFAULT_DATA_ROOT / "db" / "careermatch.db"
+
+
+def _resolve_database_url() -> str:
+    raw = (
+        os.getenv("CAREERMATCH_DATABASE_URL")
+        or os.getenv("POSTGRES_URL")
+        or os.getenv("DATABASE_URL")
+        or ""
+    ).strip()
+    if not raw:
+        if IS_VERCEL_SERVERLESS and os.getenv(
+            "CAREERMATCH_ALLOW_EPHEMERAL_SQLITE", "false"
+        ).lower() not in ("1", "true", "yes"):
+            raise RuntimeError(
+                "Supabase PostgreSQL configuration is required in serverless production "
+                "(set CAREERMATCH_DATABASE_URL or POSTGRES_URL)."
+            )
+        return f"sqlite:///{DEFAULT_DB_PATH.as_posix()}"
+    if raw.startswith("postgres://"):
+        return "postgresql+psycopg2://" + raw.removeprefix("postgres://")
+    if raw.startswith("postgresql://"):
+        return "postgresql+psycopg2://" + raw.removeprefix("postgresql://")
+    return raw
+
+
+def _resolve_demo_session_secret() -> str:
+    secret = os.getenv("CAREERMATCH_DEMO_SESSION_SECRET", "").strip()
+    if secret:
+        return secret
+    if IS_VERCEL_SERVERLESS:
+        raise RuntimeError(
+            "CAREERMATCH_DEMO_SESSION_SECRET must be set in serverless production."
+        )
+    return secrets.token_urlsafe(32)
 
 
 class Settings(BaseModel):
@@ -32,10 +73,20 @@ class Settings(BaseModel):
         "AI-powered resume intelligence and job matching platform "
         "using Python, NLP, and Machine Learning."
     )
-    database_url: str = os.getenv(
-        "CAREERMATCH_DATABASE_URL",
-        f"sqlite:///{DEFAULT_DB_PATH.as_posix()}",
+    database_url: str = Field(default_factory=_resolve_database_url)
+    is_serverless: bool = IS_VERCEL_SERVERLESS
+    supabase_url: str = (
+        os.getenv("CAREERMATCH_SUPABASE_URL") or os.getenv("SUPABASE_URL") or ""
+    ).rstrip("/")
+    supabase_service_role_key: str = (
+        os.getenv("CAREERMATCH_SUPABASE_SERVICE_ROLE_KEY")
+        or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        or ""
     )
+    supabase_storage_bucket: str = os.getenv(
+        "CAREERMATCH_SUPABASE_STORAGE_BUCKET", "careermatch-resumes"
+    )
+    cron_secret: str = os.getenv("CRON_SECRET", "")
     upload_dir: Path = DEFAULT_UPLOAD_DIR
     jobs_dir: Path = DEFAULT_JOBS_DIR
     analyses_dir: Path = DEFAULT_ANALYSES_DIR
@@ -47,7 +98,10 @@ class Settings(BaseModel):
     max_concurrent_inference: int = int(
         os.getenv("CAREERMATCH_MAX_CONCURRENT_INFERENCE", "4")
     )
-    demo_mode: bool = os.getenv("CAREERMATCH_DEMO_MODE", "false").lower() in (
+    demo_mode: bool = os.getenv(
+        "CAREERMATCH_DEMO_MODE",
+        "true" if IS_VERCEL_SERVERLESS else "false",
+    ).lower() in (
         "1",
         "true",
         "yes",
@@ -55,11 +109,7 @@ class Settings(BaseModel):
     demo_session_ttl_minutes: int = int(
         os.getenv("CAREERMATCH_DEMO_SESSION_TTL_MINUTES", "60")
     )
-    demo_session_secret: str = Field(
-        default_factory=lambda: (
-            os.getenv("CAREERMATCH_DEMO_SESSION_SECRET") or secrets.token_urlsafe(32)
-        )
-    )
+    demo_session_secret: str = Field(default_factory=_resolve_demo_session_secret)
     demo_rate_limit_per_minute: int = int(
         os.getenv("CAREERMATCH_DEMO_RATE_LIMIT_PER_MINUTE", "20")
     )

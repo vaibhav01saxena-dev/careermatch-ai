@@ -20,7 +20,12 @@ target_metadata = Base.metadata
 def _get_url() -> str:
     configured = config.get_main_option("sqlalchemy.url")
     if configured:
-        return configured
+        raw = configured.strip()
+        if raw.startswith("postgres://"):
+            return "postgresql+psycopg2://" + raw.removeprefix("postgres://")
+        if raw.startswith("postgresql://"):
+            return "postgresql+psycopg2://" + raw.removeprefix("postgresql://")
+        return raw
     return get_settings().database_url
 
 

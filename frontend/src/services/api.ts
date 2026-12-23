@@ -21,7 +21,8 @@ import type {
 } from "../types/api";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.trim() || "http://127.0.0.1:8000";
+  import.meta.env.VITE_API_BASE_URL?.trim() ||
+  (import.meta.env.PROD ? "" : "http://127.0.0.1:8000");
 
 const DEMO_SESSION_KEY = "careermatch-demo-session";
 
@@ -138,7 +139,7 @@ export function extractApiErrorMessage(error: unknown): string {
 }
 
 export async function fetchRootInfo(): Promise<RootResponse> {
-  const { data } = await apiClient.get<RootResponse>("/");
+  const { data } = await apiClient.get<RootResponse>("/api/v1/info");
   return data;
 }
 
@@ -158,6 +159,41 @@ export async function uploadResumePdf(
   file: File,
   onProgress?: (percent: number) => void
 ): Promise<ResumeUploadResponse> {
+  // Files > 4 MB use signed private Supabase Storage upload when configured
+  // to stay below Vercel Hobby's 4.5 MB serverless request body limit.
+  if (file.size > 4 * 1024 * 1024) {
+    try {
+      const { data: signed } = await apiClient.post<{
+        storage_enabled: boolean;
+        document_id?: string | null;
+        signed_url?: string | null;
+      }>("/api/v1/resumes/upload-url", {
+        filename: file.name,
+        file_size_bytes: file.size,
+      });
+      if (signed.storage_enabled && signed.signed_url && signed.document_id) {
+        await axios.put(signed.signed_url, file, {
+          headers: { "Content-Type": "application/pdf" },
+          onUploadProgress: (event) => {
+            if (onProgress && event.total) {
+              onProgress(Math.round((event.loaded * 90) / event.total));
+            }
+          },
+        });
+        const { data: ingested } = await apiClient.post<ResumeUploadResponse>(
+          "/api/v1/resumes/ingest-storage",
+          { document_id: signed.document_id, filename: file.name }
+        );
+        if (onProgress) onProgress(100);
+        return ingested;
+      }
+    } catch (err) {
+      if (err instanceof AxiosError && err.response?.status && err.response.status < 500) {
+        throw err;
+      }
+    }
+  }
+
   const formData = new FormData();
   formData.append("file", file);
 

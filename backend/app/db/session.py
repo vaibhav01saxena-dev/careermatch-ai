@@ -7,8 +7,9 @@ from pathlib import Path
 from fastapi import Depends
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
-from backend.app.core.config import Settings, get_settings
+from backend.app.core.config import IS_VERCEL_SERVERLESS, Settings, get_settings
 
 
 class Base(DeclarativeBase):
@@ -25,14 +26,14 @@ def _ensure_sqlite_parent_dir(database_url: str) -> None:
 
 @lru_cache
 def get_engine(database_url: str) -> Engine:
-    """Create and cache a SQLAlchemy engine with SQLite foreign keys enabled."""
+    """Create and cache a SQLAlchemy engine for SQLite or serverless PostgreSQL."""
     _ensure_sqlite_parent_dir(database_url)
-    connect_args = (
-        {"check_same_thread": False} if database_url.startswith("sqlite") else {}
-    )
-    engine = create_engine(database_url, connect_args=connect_args, future=True)
-
     if database_url.startswith("sqlite"):
+        engine = create_engine(
+            database_url,
+            connect_args={"check_same_thread": False},
+            future=True,
+        )
 
         @event.listens_for(engine, "connect")
         def _set_sqlite_pragma(dbapi_connection, _connection_record) -> None:
@@ -43,7 +44,15 @@ def get_engine(database_url: str) -> Engine:
                 cursor.execute("PRAGMA synchronous=NORMAL")
             cursor.close()
 
-    return engine
+        return engine
+
+    engine_kwargs: dict = {
+        "future": True,
+        "pool_pre_ping": True,
+    }
+    if IS_VERCEL_SERVERLESS:
+        engine_kwargs["poolclass"] = NullPool
+    return create_engine(database_url, **engine_kwargs)
 
 
 @lru_cache
@@ -58,12 +67,18 @@ def get_session_factory(database_url: str) -> sessionmaker[Session]:
     )
 
 
-def init_db(database_url: str) -> None:
+_initialized_urls: set[str] = set()
+
+
+def init_db(database_url: str, *, force: bool = False) -> None:
     """Ensure all ORM tables exist for the configured database URL."""
+    if not force and database_url in _initialized_urls:
+        return
     import backend.app.db.models  # noqa: F401
 
     engine = get_engine(database_url)
     Base.metadata.create_all(bind=engine)
+    _initialized_urls.add(database_url)
 
 
 def get_db(

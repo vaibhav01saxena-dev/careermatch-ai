@@ -19,11 +19,18 @@ from backend.app.db.models import (
     DemoSession,
     JobDescription,
     MatchingAnalysis,
+    PendingStorageDeletion,
+    PendingUpload,
+    RateLimitBucket,
     Resume,
     ResumeImprovementReport,
 )
 from backend.app.ml.skill_extractor import SkillExtractor
 from backend.app.services.storage import generate_safe_filename, resolve_safe_upload_path
+from backend.app.services.supabase_storage import (
+    delete_private_object,
+    is_supabase_storage_configured,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -92,26 +99,60 @@ DEMO_SYNTHETIC_RESUMES: tuple[dict, ...] = (
 
 
 class DemoRateLimiter:
-    """In-memory per-session sliding-window rate limiter for public demo mode."""
+    """DB-backed (with in-memory fallback) per-minute rate limiter for public mode."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._hits: dict[str, deque[float]] = defaultdict(deque)
 
-    def check(self, key: str, limit_per_minute: int) -> None:
-        """Raise HTTP 429 if key exceeded limit_per_minute within the last 60s."""
-        now = time.monotonic()
-        cutoff = now - 60.0
+    def check(
+        self,
+        key: str,
+        limit_per_minute: int,
+        db: Session | None = None,
+    ) -> None:
+        """Raise HTTP 429 if key exceeded limit_per_minute within the current window."""
+        limit = max(1, limit_per_minute)
+        if db is not None:
+            now = _utc_now()
+            window_start = now.replace(second=0, microsecond=0)
+            bucket_key = key[:128]
+            row = db.get(RateLimitBucket, bucket_key)
+            if row is None:
+                row = RateLimitBucket(key=bucket_key, window_start=window_start, count=1)
+                db.add(row)
+                try:
+                    db.commit()
+                    return
+                except Exception:
+                    db.rollback()
+                    row = db.get(RateLimitBucket, bucket_key)
+            if row is not None:
+                if _as_utc(row.window_start) < window_start:
+                    row.window_start = window_start
+                    row.count = 1
+                elif row.count >= limit:
+                    raise HTTPException(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        detail="Public rate limit reached. Please wait a minute before submitting more requests.",
+                    )
+                else:
+                    row.count += 1
+                db.commit()
+                return
+
+        now_mono = time.monotonic()
+        cutoff = now_mono - 60.0
         with self._lock:
             bucket = self._hits[key]
             while bucket and bucket[0] < cutoff:
                 bucket.popleft()
-            if len(bucket) >= max(1, limit_per_minute):
+            if len(bucket) >= limit:
                 raise HTTPException(
                     status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                     detail="Demo rate limit reached. Please wait a minute before submitting more requests.",
                 )
-            bucket.append(now)
+            bucket.append(now_mono)
 
 
 demo_rate_limiter = DemoRateLimiter()
@@ -156,17 +197,24 @@ def _verify_signed_token(raw_token: str, secret: str) -> str | None:
     return session_id
 
 
-def _safe_unlink_resume_pdf(document_id: str, settings: Settings) -> bool:
-    """Remove an uploaded PDF from disk, recovering gracefully on OSError."""
+def _safe_unlink_resume_pdf(
+    document_id: str,
+    settings: Settings,
+    session_id: str | None = None,
+) -> bool:
+    """Remove an uploaded PDF from local disk and private Supabase Storage."""
+    ok = True
+    if session_id and is_supabase_storage_configured(settings):
+        ok = delete_private_object(session_id, document_id, settings) and ok
     try:
         safe_filename = generate_safe_filename(document_id, ".pdf")
         stored_path = resolve_safe_upload_path(settings.upload_dir, safe_filename)
         if stored_path.exists() and stored_path.is_file():
             stored_path.unlink(missing_ok=True)
-        return True
     except OSError:
         logger.warning("Failed to delete expired or session PDF for document_id=%s", document_id)
-        return False
+        ok = False
+    return ok
 
 
 def create_demo_session(
@@ -178,8 +226,9 @@ def create_demo_session(
     """Create a cryptographically signed anonymous session with bounded capacity."""
     client_ip = request.client.host if request.client and request.client.host else "unknown"
     session_create_rate_limiter.check(
-        f"ip:{client_ip}",
+        f"sess_ip:{client_ip}",
         settings.public_session_create_rate_limit_per_minute,
+        db=db,
     )
 
     cleanup_expired_demo_records(db, settings)
@@ -258,6 +307,40 @@ def resolve_demo_session(
     return session_id
 
 
+def _enqueue_storage_deletion(
+    db: Session,
+    session_id: str | None,
+    document_id: str,
+    kind: str,
+    error_message: str,
+) -> None:
+    if not session_id or session_id == DEMO_SEED_SESSION_ID:
+        return
+    now = _utc_now()
+    existing = db.scalar(
+        select(PendingStorageDeletion).where(
+            PendingStorageDeletion.session_id == session_id,
+            PendingStorageDeletion.document_id == document_id,
+        )
+    )
+    if existing is not None:
+        existing.attempts += 1
+        existing.last_error = error_message[:200]
+        existing.updated_at = now
+        return
+    db.add(
+        PendingStorageDeletion(
+            session_id=session_id,
+            document_id=document_id,
+            kind=kind,
+            attempts=1,
+            last_error=error_message[:200],
+            created_at=now,
+            updated_at=now,
+        )
+    )
+
+
 def delete_session_data(
     session_id: str,
     settings: Settings,
@@ -277,7 +360,25 @@ def delete_session_data(
         ).all()
     ]
     for doc_id in resume_ids:
-        _safe_unlink_resume_pdf(doc_id, settings)
+        if not _safe_unlink_resume_pdf(doc_id, settings, session_id=session_id):
+            _enqueue_storage_deletion(
+                db, session_id, doc_id, "resume", "Manual session delete failed"
+            )
+
+    pending_upload_ids = [
+        row[0]
+        for row in db.execute(
+            select(PendingUpload.document_id).where(
+                PendingUpload.session_id == session_id
+            )
+        ).all()
+    ]
+    for doc_id in pending_upload_ids:
+        if not _safe_unlink_resume_pdf(doc_id, settings, session_id=session_id):
+            _enqueue_storage_deletion(
+                db, session_id, doc_id, "abandoned_upload", "Manual upload delete failed"
+            )
+    db.execute(delete(PendingUpload).where(PendingUpload.session_id == session_id))
 
     res_reports = db.execute(
         delete(ResumeImprovementReport).where(
@@ -309,10 +410,19 @@ def delete_session_data(
 
 def seed_demo_resumes(db: Session) -> None:
     """Idempotently seed synthetic sample resumes for public demo mode."""
+    existing_ids = {
+        row[0]
+        for row in db.execute(
+            select(Resume.id).where(
+                Resume.id.in_([item["id"] for item in DEMO_SYNTHETIC_RESUMES])
+            )
+        ).all()
+    }
+    if len(existing_ids) == len(DEMO_SYNTHETIC_RESUMES):
+        return
     extractor = SkillExtractor()
     for item in DEMO_SYNTHETIC_RESUMES:
-        existing = db.get(Resume, item["id"])
-        if existing is not None:
+        if item["id"] in existing_ids:
             continue
         text = item["extracted_text"]
         skills = extractor.extract_from_pages([(1, text)], context_mode="resume")
@@ -333,14 +443,35 @@ def seed_demo_resumes(db: Session) -> None:
     db.commit()
 
 
-def cleanup_expired_demo_records(db: Session, settings: Settings) -> None:
-    """Purge expired sessions, their PDFs/records, and enforce bounded storage cap."""
+def cleanup_expired_demo_records(db: Session, settings: Settings) -> dict[str, int]:
+    """Purge expired sessions, abandoned uploads, rate-limit rows, and retry failed deletes."""
+    stats = {
+        "retried_deletions": 0,
+        "pending_deletions": 0,
+        "purged_abandoned_uploads": 0,
+        "purged_resumes": 0,
+        "purged_sessions": 0,
+    }
     if not settings.demo_mode:
-        return
+        return stats
 
     now = _utc_now()
     cutoff = now - timedelta(minutes=max(5, settings.demo_session_ttl_minutes))
     try:
+        # 1. Retry previously failed storage deletions first.
+        pending_dels = db.scalars(select(PendingStorageDeletion)).all()
+        for item in pending_dels:
+            if _safe_unlink_resume_pdf(
+                item.document_id, settings, session_id=item.session_id
+            ):
+                db.delete(item)
+                stats["retried_deletions"] += 1
+            else:
+                item.attempts += 1
+                item.last_error = "Storage delete retry failed"
+                item.updated_at = now
+                stats["pending_deletions"] += 1
+
         expired_session_ids = {
             row[0]
             for row in db.execute(
@@ -348,8 +479,34 @@ def cleanup_expired_demo_records(db: Session, settings: Settings) -> None:
             ).all()
         }
 
+        # 2. Clean up abandoned signed uploads whose URLs expired or session expired.
+        abandoned_rows = db.scalars(
+            select(PendingUpload).where(
+                or_(
+                    PendingUpload.expires_at < now,
+                    PendingUpload.session_id.in_(expired_session_ids)
+                    if expired_session_ids
+                    else False,
+                )
+            )
+        ).all()
+        for up in abandoned_rows:
+            if not _safe_unlink_resume_pdf(
+                up.document_id, settings, session_id=up.session_id
+            ):
+                _enqueue_storage_deletion(
+                    db,
+                    up.session_id,
+                    up.document_id,
+                    "abandoned_upload",
+                    "Abandoned upload delete failed",
+                )
+                stats["pending_deletions"] += 1
+            db.delete(up)
+            stats["purged_abandoned_uploads"] += 1
+
         expired_resume_rows = db.execute(
-            select(Resume.id).where(
+            select(Resume.id, Resume.session_id).where(
                 Resume.session_id.is_not(None),
                 Resume.session_id != DEMO_SEED_SESSION_ID,
                 or_(
@@ -358,8 +515,25 @@ def cleanup_expired_demo_records(db: Session, settings: Settings) -> None:
                 ),
             )
         ).all()
-        for (doc_id,) in expired_resume_rows:
-            _safe_unlink_resume_pdf(doc_id, settings)
+        for doc_id, doc_session_id in expired_resume_rows:
+            if not _safe_unlink_resume_pdf(doc_id, settings, session_id=doc_session_id):
+                _enqueue_storage_deletion(
+                    db,
+                    doc_session_id,
+                    doc_id,
+                    "resume",
+                    "Expired resume PDF delete failed",
+                )
+                stats["pending_deletions"] += 1
+            stats["purged_resumes"] += 1
+        stats["purged_sessions"] = len(expired_session_ids)
+
+        # Clean up stale rate-limit windows older than 10 minutes
+        db.execute(
+            delete(RateLimitBucket).where(
+                RateLimitBucket.window_start < (now - timedelta(minutes=10))
+            )
+        )
 
         session_cond_reports = (
             ResumeImprovementReport.session_id.in_(expired_session_ids)
@@ -442,3 +616,4 @@ def cleanup_expired_demo_records(db: Session, settings: Settings) -> None:
         db.commit()
     except Exception:
         db.rollback()
+    return stats

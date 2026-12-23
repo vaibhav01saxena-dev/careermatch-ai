@@ -4,11 +4,12 @@ A local-first resume intelligence and job-matching workspace built with **FastAP
 
 CareerMatch AI helps software engineers compare PDF resumes against target job descriptions using lexical overlap, token-aware semantic embeddings, context-aware skill extraction, and conservative, evidence-backed resume improvement suggestions.
 
-- **Live Public App (Vercel)**: <https://careermatch-ai-theta.vercel.app>
-- **Live Backend API (Render Free)**: <https://careermatch-ai-api-x5nc.onrender.com>
+- **Live Public App & API (Vercel Hobby, unified origin)**: <https://careermatch-ai-theta.vercel.app>
+- **Database & Private PDF Storage**: Supabase Free PostgreSQL (`us-east-1`, RLS enabled with 0 public policies) + private `careermatch-resumes` bucket (`5 MB` PDF max, signed direct upload past Vercel's `4.5 MB` body cap)
+- **Rollback Backend (Render Free, preserved)**: <https://careermatch-ai-api-x5nc.onrender.com>
 - **Source Code (AGPL-3.0)**: <https://github.com/vaibhav01saxena-dev/careermatch-ai>
 
-> **Public Hosting Note**: The backend runs on Render's Free tier (`512 MB` RAM) and sleeps after inactivity (~30–60s cold start on the first request). Uploaded resumes and analysis records are isolated to your signed anonymous session and automatically expire after `60 minutes` (or immediately via **Delete Session Data**).
+> **Public Retention Policy**: Uploaded resumes, extracted text, job descriptions, matching analyses, and improvement reports are isolated to a server-signed anonymous session (`X-Demo-Session`) and expire automatically after **`60 minutes`** (rejected immediately with HTTP `401` on expiry). Physical deletion runs via Supabase `pg_cron` targeting every **5 minutes** (with retryable `pending_storage_deletions` tracking if Storage deletion fails, and daily Vercel cron backup), so real-world physical cleanup window is typically **60–65 minutes** (plus any platform cron delay). Visitors can also delete all their data immediately via **Delete Session Data**.
 
 ---
 
@@ -191,20 +192,19 @@ npm.cmd run test:e2e
 
 ---
 
-## Cloud Deployment & Public Mode (Vercel + Render)
+## Cloud Deployment & Public Mode (Unified Vercel + Supabase)
 
-CareerMatch AI supports zero-cost public portfolio deployment with an isolated, backend-enforced public session mode (`CAREERMATCH_DEMO_MODE=true`) while preserving full local functionality:
+CareerMatch AI deploys as a single-origin full-stack app on **Vercel Hobby** (`vercel.json` + `api/index.py` + `frontend/dist`) backed by **Supabase Free** (PostgreSQL + private Storage), while preserving local SQLite mode and `render.yaml` for rollback:
 
-- **Frontend (`frontend/vercel.json`)**: Deployed on Vercel Hobby (<https://careermatch-ai-theta.vercel.app>) as a static Vite SPA build (`frontend` root directory, `dist` output) with `VITE_API_BASE_URL=https://careermatch-ai-api-x5nc.onrender.com`.
-- **Backend (`render.yaml`)**: Deployed on Render Free (<https://careermatch-ai-api-x5nc.onrender.com>) using single-worker Uvicorn/FastAPI (`--workers 1`, `OMP_NUM_THREADS=2`, `CAREERMATCH_MAX_CONCURRENT_INFERENCE=2`) and minimal ONNX CPU dependencies (`requirements.txt`). During build, `scripts/download_model.py` fetches only the pinned ONNX model and tokenizer files.
-- **Personal Resume Uploads + Sample Resumes**: Public visitors can upload their own PDF resumes (up to `5 MB` and `10 pages`) or select one of three shared read-only synthetic sample resumes (`demo_backend_jordan`, `demo_ml_priya`, `demo_fullstack_sam`).
-- **Signed Anonymous Sessions**: Every private resource endpoint requires a server-issued HMAC-SHA256 signed `X-Demo-Session` credential backed by the `demo_sessions` table. Client-invented or forged session tokens are rejected with HTTP `401`.
-- **Temporary Retention & Immediate Deletion**: Public uploads, extracted text, job descriptions, matching analyses, and improvement reports expire automatically after `CAREERMATCH_DEMO_SESSION_TTL_MINUTES` (default `60` minutes) via periodic background cleanup and request-time purging. Visitors can also delete all their session data immediately via `DELETE /api/v1/sessions/current` or the **Delete Session Data** button in the Resume Library.
-- **Public Resource Limits**: Enforces per-session resume caps (`5`), per-session analysis caps (`20`), global upload storage caps (`100 MB`), and separate rate limits for session creation, PDF uploads, and inference operations.
-- **Public Privacy Limitations**: Uploaded resumes in public mode are processed on the hosted backend (not client-only) and stored temporarily on ephemeral disk; resume text is never sent to external generative AI APIs. Free-tier instances sleep after inactivity (~30–60s cold start) and reset ephemeral `/tmp` storage on redeploy.
-- **Required Cloud Environment Variables**:
-  - Backend (Render): `CAREERMATCH_DEMO_MODE=true`, `CAREERMATCH_DEMO_SESSION_SECRET`, `CAREERMATCH_CORS_ORIGINS=https://careermatch-ai-theta.vercel.app`, `CAREERMATCH_DATABASE_URL`, `CAREERMATCH_UPLOAD_DIR`, `CAREERMATCH_MODEL_CACHE_DIR`, `OMP_NUM_THREADS=2`, `CAREERMATCH_MAX_CONCURRENT_INFERENCE=2`.
-  - Frontend (Vercel): `VITE_API_BASE_URL=https://careermatch-ai-api-x5nc.onrender.com`.
+- **Unified Vercel Hosting (`vercel.json`, `api/index.py`)**: Serves the React/Vite SPA (`frontend/dist`) and FastAPI serverless backend (`api/index.py`, ASGI path restoration) under <https://careermatch-ai-theta.vercel.app>. Requires `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` because the Linux ONNX + PyMuPDF + scikit-learn + bundled `all-MiniLM-L6-v2` runtime is **`557.46 MB`** uncompressed (exceeding the standard `500 MB` limit, well within Large Functions' `5 GB` Hobby beta limit).
+- **Build-Time Pinned Model (`scripts/download_model.py`)**: Fetches only the required pinned ONNX model and tokenizer files during build (with zero-dependency `urllib` fallback), so invocations never download the model at runtime.
+- **Supabase PostgreSQL & Private Storage**: Uses SQLAlchemy with `NullPool` on serverless for Supabase Transaction Pooler (`port 6543`). All 10 tables enable RLS with zero public policies. PDFs `> 4 MB` (up to `5 MB`) upload directly via short-lived signed URLs (`POST /api/v1/resumes/upload-url` → private `careermatch-resumes` bucket → `POST /api/v1/resumes/ingest-storage`), bypassing Vercel's `4.5 MB` request body limit.
+- **Fail-Safe Production Configuration**: On serverless (`VERCEL=1`), the backend refuses to start if PostgreSQL or `CAREERMATCH_DEMO_SESSION_SECRET` is missing, refuses to store PDFs on ephemeral `/tmp` if Supabase Storage is unconfigured, and requires `CRON_SECRET` on `/api/v1/sessions/cleanup`.
+- **Database-Backed Rate Limits & Scheduled Cleanup**: Rate limits (`RateLimitBucket`), abandoned signed uploads (`PendingUpload`), and retryable storage deletions (`PendingStorageDeletion`) persist in PostgreSQL. Supabase `pg_cron` targets `/api/v1/sessions/cleanup` every **5 minutes** using a secret stored in Supabase Vault.
+- **Required Production Environment Variables (Vercel)**:
+  - `VERCEL_SUPPORT_LARGE_FUNCTIONS=1`, `CAREERMATCH_DEMO_MODE=true`, `CAREERMATCH_DEMO_SESSION_TTL_MINUTES=60`, `CAREERMATCH_DEMO_SESSION_SECRET`, `CAREERMATCH_DATABASE_URL`, `CAREERMATCH_SUPABASE_URL`, `CAREERMATCH_SUPABASE_SERVICE_ROLE_KEY`, `CAREERMATCH_SUPABASE_STORAGE_BUCKET=careermatch-resumes`, `CAREERMATCH_CORS_ORIGINS=https://careermatch-ai-theta.vercel.app`, `CRON_SECRET`, `OMP_NUM_THREADS=2`, `CAREERMATCH_MAX_CONCURRENT_INFERENCE=2`, `HF_HUB_OFFLINE=1`.
+  - Leave `VITE_API_BASE_URL` **unset** in Vercel production so the frontend uses same-origin `/api/...`.
+- **Rollback Option**: The existing Render Free deployment ([render.yaml](render.yaml), <https://careermatch-ai-api-x5nc.onrender.com>) remains preserved as a rollback option.
 
 ---
 

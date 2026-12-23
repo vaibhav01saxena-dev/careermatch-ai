@@ -19,6 +19,11 @@ from backend.app.services.storage import (
     sanitize_original_filename,
     store_validated_pdf,
 )
+from backend.app.services.supabase_storage import (
+    delete_private_object,
+    is_supabase_storage_configured,
+    upload_private_object,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -187,6 +192,8 @@ def ingest_resume_pdf(
     max_file_size_bytes: int | None = None,
     max_page_count: int | None = None,
     max_extracted_text_chars: int | None = None,
+    document_id: str | None = None,
+    already_stored_in_supabase: bool = False,
 ) -> ResumeUploadResponse:
     """Validate, store, extract text/skills, and persist a resume PDF."""
     safe_display_name = validate_pdf_upload(
@@ -195,8 +202,9 @@ def ingest_resume_pdf(
         settings,
         max_file_size_bytes=max_file_size_bytes,
     )
-    document_id = uuid.uuid4().hex
+    document_id = document_id or uuid.uuid4().hex
     stored_path: Path | None = None
+    stored_in_supabase = False
 
     try:
         logger.info("Processing uploaded resume document_id=%s", document_id)
@@ -215,11 +223,16 @@ def ingest_resume_pdf(
             [(p.page_number, p.text) for p in pages]
         )
 
-        stored_path = store_validated_pdf(
-            content=content,
-            upload_dir=settings.upload_dir,
-            document_id=document_id,
-        )
+        if session_id and is_supabase_storage_configured(settings):
+            if not already_stored_in_supabase:
+                upload_private_object(session_id, document_id, content, settings)
+            stored_in_supabase = True
+        else:
+            stored_path = store_validated_pdf(
+                content=content,
+                upload_dir=settings.upload_dir,
+                document_id=document_id,
+            )
 
         if db is not None:
             content_hash = hashlib.sha256(content).hexdigest()
@@ -241,6 +254,8 @@ def ingest_resume_pdf(
                 db.commit()
             except Exception:
                 db.rollback()
+                if stored_in_supabase and session_id:
+                    delete_private_object(session_id, document_id, settings)
                 if stored_path is not None and stored_path.exists():
                     stored_path.unlink(missing_ok=True)
                 raise

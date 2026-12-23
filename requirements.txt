@@ -10,3 +10,4 @@ onnxruntime==1.32.0
 tokenizers==0.23.3
 huggingface-hub==2.5.0
 numpy==2.5.5
+psycopg2-binary==2.9.11

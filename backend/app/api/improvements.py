@@ -41,12 +41,12 @@ def improve_resume_standalone(
         request, response, settings, db, allow_auto_create=False
     )
     if session_id is not None:
-        demo_rate_limiter.check(session_id, settings.demo_rate_limit_per_minute)
+        demo_rate_limiter.check(session_id, settings.demo_rate_limit_per_minute, db=db)
         inference_rate_limiter.check(
-            f"sess:{session_id}", settings.public_inference_rate_limit_per_minute
+            f"sess:{session_id}", settings.public_inference_rate_limit_per_minute, db=db
         )
         inference_rate_limiter.check(
-            "global:inference", settings.public_global_inference_rate_limit_per_minute
+            "global:inference", settings.public_global_inference_rate_limit_per_minute, db=db
         )
     try:
         return generate_resume_improvement_report(
@@ -80,12 +80,12 @@ def improve_resume_for_analysis(
         request, response, settings, db, allow_auto_create=False
     )
     if session_id is not None:
-        demo_rate_limiter.check(session_id, settings.demo_rate_limit_per_minute)
+        demo_rate_limiter.check(session_id, settings.demo_rate_limit_per_minute, db=db)
         inference_rate_limiter.check(
-            f"sess:{session_id}", settings.public_inference_rate_limit_per_minute
+            f"sess:{session_id}", settings.public_inference_rate_limit_per_minute, db=db
         )
         inference_rate_limiter.check(
-            "global:inference", settings.public_global_inference_rate_limit_per_minute
+            "global:inference", settings.public_global_inference_rate_limit_per_minute, db=db
         )
     try:
         return generate_analysis_improvement_report(

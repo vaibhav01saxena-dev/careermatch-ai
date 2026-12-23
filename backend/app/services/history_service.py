@@ -15,6 +15,10 @@ from backend.app.services.pdf_ingestion import (
     stage_resume_file_deletion,
 )
 from backend.app.services.storage import generate_safe_filename
+from backend.app.services.supabase_storage import (
+    delete_private_object,
+    is_supabase_storage_configured,
+)
 
 
 class ResumeSummary(BaseModel):
@@ -241,6 +245,7 @@ def delete_resume(
             )
 
     candidate_job_ids = {analysis.job_id for analysis in (row.analyses or [])}
+    owner_session_id = row.session_id
 
     try:
         staged = stage_resume_file_deletion(document_id, settings)
@@ -272,6 +277,9 @@ def delete_resume(
             staged_path.unlink(missing_ok=True)
         except OSError:
             pass
+
+    if owner_session_id and is_supabase_storage_configured(settings):
+        delete_private_object(owner_session_id, document_id, settings)
 
     return DeleteResponse(status="deleted", deleted_id=document_id)
 

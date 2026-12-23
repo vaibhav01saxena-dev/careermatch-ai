@@ -33,7 +33,7 @@ def analyze_job(
         request, response, settings, db, allow_auto_create=False
     )
     if session_id is not None:
-        demo_rate_limiter.check(session_id, settings.demo_rate_limit_per_minute)
+        demo_rate_limiter.check(session_id, settings.demo_rate_limit_per_minute, db=db)
         if len(payload.description or "") > settings.public_max_job_description_length:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,

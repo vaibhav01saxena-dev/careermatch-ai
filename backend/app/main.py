@@ -52,7 +52,7 @@ def create_app() -> FastAPI:
     async def lifespan(_app: FastAPI):
         stop_event = threading.Event()
         cleanup_thread: threading.Thread | None = None
-        if settings.demo_mode:
+        if settings.demo_mode and not settings.is_serverless:
             interval = max(30, settings.public_cleanup_interval_seconds)
 
             def _cleanup_loop() -> None:
@@ -105,6 +105,18 @@ def create_app() -> FastAPI:
         active_settings: Settings = Depends(get_settings),
     ) -> RootResponse:
         """Return basic application metadata and running status."""
+        return RootResponse(
+            name=active_settings.app_name,
+            version=active_settings.app_version,
+            status="running",
+            demo_mode=active_settings.demo_mode,
+        )
+
+    @application.get("/api/v1/info", response_model=RootResponse, tags=["General"])
+    def read_api_info(
+        active_settings: Settings = Depends(get_settings),
+    ) -> RootResponse:
+        """Return application metadata under /api/v1 for unified-origin hosting."""
         return RootResponse(
             name=active_settings.app_name,
             version=active_settings.app_version,

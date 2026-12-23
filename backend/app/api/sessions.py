@@ -1,5 +1,6 @@
 """API routes for anonymous public session lifecycle and immediate data deletion."""
 
+import hmac
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -9,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.config import Settings, get_settings
 from backend.app.core.demo import (
+    cleanup_expired_demo_records,
     create_demo_session,
     delete_session_data,
     resolve_demo_session,
@@ -142,3 +144,30 @@ def delete_current_session(
     if "X-Demo-Session" in response.headers:
         del response.headers["X-Demo-Session"]
     return SessionDeleteResponse(status="deleted", **counts)
+
+
+@router.get(
+    "/cleanup",
+    status_code=status.HTTP_200_OK,
+)
+def run_scheduled_cleanup(
+    request: Request,
+    settings: Settings = Depends(get_settings),
+    db: Session = Depends(get_db),
+) -> dict[str, int | str]:
+    """Scheduled cleanup endpoint for Supabase pg_cron / Vercel Cron."""
+    if settings.is_serverless and not settings.cron_secret:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="CRON_SECRET must be configured for scheduled cleanup.",
+        )
+    if settings.cron_secret:
+        auth_header = request.headers.get("Authorization", "")
+        expected = f"Bearer {settings.cron_secret}"
+        if not hmac.compare_digest(auth_header, expected):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid cron authorization.",
+            )
+    stats = cleanup_expired_demo_records(db, settings)
+    return {"status": "cleaned", **stats}

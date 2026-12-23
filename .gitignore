@@ -64,3 +64,6 @@ frontend/e2e/screenshots/
 *.swp
 .DS_Store
 Thumbs.db
+
+.vercel
+.env*
