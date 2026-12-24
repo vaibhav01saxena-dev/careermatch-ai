@@ -121,6 +121,42 @@ def _extract_clause(text: str, start: int, end: int) -> tuple[str, str, str]:
     return clause, before, after
 
 
+def _extract_subclause(text: str, start: int, end: int) -> str:
+    """Return the narrowest local sub-clause split on contrast conjunctions or commas."""
+    sub_start = 0
+    for sep in (".", ";", "\n", ","):
+        idx = text.rfind(sep, 0, start)
+        if idx != -1 and idx + 1 > sub_start:
+            sub_start = idx + 1
+
+    # Also split on contrast conjunctions before the match (e.g. "Python is required, but Redis is preferred").
+    contrast_before = list(
+        re.finditer(r"\b(?:but|though|although|however|while)\b", text[sub_start:start], re.IGNORECASE)
+    )
+    if contrast_before:
+        sub_start += contrast_before[-1].end()
+
+    sub_end = len(text)
+    for sep in (".", ";", "\n", ","):
+        idx = text.find(sep, end)
+        if idx != -1 and idx < sub_end:
+            sub_end = idx
+
+    contrast_after = re.search(
+        r"\b(?:but|though|although|however|while)\b", text[end:sub_end], re.IGNORECASE
+    )
+    if contrast_after:
+        sub_end = end + contrast_after.start()
+
+    return text[sub_start:sub_end].strip()
+
+
+def _has_affirmative_required(scope: str) -> bool:
+    """Return True if scope contains a required cue outside 'not required/needed/necessary'."""
+    stripped = _NOT_REQUIRED_RE.sub(" ", scope)
+    return bool(_REQUIRED_RE.search(stripped))
+
+
 def _classify_mention_context(
     text: str,
     start: int,
@@ -130,6 +166,42 @@ def _classify_mention_context(
     """Classify the local clause context of a skill mention conservatively."""
     clause, before, after = _extract_clause(text, start, end)
 
+    if context_mode == "job":
+        # Check narrow local sub-clause first so mixed clauses like
+        # "Python is required, but Redis is preferred" classify each skill accurately.
+        subclause = _extract_subclause(text, start, end)
+        for scope in (subclause, clause):
+            has_preferred = bool(_PREFERRED_RE.search(scope))
+            has_not_required = bool(_NOT_REQUIRED_RE.search(scope))
+            has_required = _has_affirmative_required(scope)
+
+            if has_preferred and has_not_required:
+                # e.g. "Redis and Kubernetes are preferred but not required" -> stay in comparison as PREFERRED
+                return SkillContext.PREFERRED, clause[:160]
+            if has_not_required and not has_required:
+                # Look at full clause too in case "not required" and "preferred" were separated by a comma/conjunction
+                # directly qualifying the same skill phrase (e.g. "optional, not required").
+                if (
+                    scope is subclause
+                    and _PREFERRED_RE.search(clause)
+                    and not _has_affirmative_required(clause)
+                ):
+                    return SkillContext.PREFERRED, clause[:160]
+                return SkillContext.NOT_REQUIRED, clause[:160]
+            if has_preferred and not has_required:
+                return SkillContext.PREFERRED, clause[:160]
+            if has_required and not has_preferred and not has_not_required:
+                return SkillContext.REQUIRED, clause[:160]
+            if has_required and has_preferred:
+                # Mixed cues on the exact same scope without contrast separator -> treat conservatively as ambiguous
+                return SkillContext.AMBIGUOUS, clause[:160]
+
+        if _NEGATED_BEFORE_RE.search(before) or _NEGATED_AFTER_RE.search(after):
+            return SkillContext.NEGATED, clause[:160]
+        if _LEARNING_RE.search(clause):
+            return SkillContext.LEARNING, clause[:160]
+        return SkillContext.POSITIVE, clause[:160]
+
     if _NOT_REQUIRED_RE.search(clause):
         return SkillContext.NOT_REQUIRED, clause[:160]
 
@@ -138,12 +210,6 @@ def _classify_mention_context(
 
     if _LEARNING_RE.search(clause):
         return SkillContext.LEARNING, clause[:160]
-
-    if context_mode == "job":
-        if _PREFERRED_RE.search(clause):
-            return SkillContext.PREFERRED, clause[:160]
-        if _REQUIRED_RE.search(clause):
-            return SkillContext.REQUIRED, clause[:160]
 
     return SkillContext.POSITIVE, clause[:160]
 
@@ -226,10 +292,18 @@ class SkillExtractor:
         unique = set(contexts)
         if len(unique) == 1:
             return contexts[0]
+        if unique == {SkillContext.PREFERRED, SkillContext.NOT_REQUIRED}:
+            return SkillContext.PREFERRED
         if SkillContext.NEGATED in unique or SkillContext.NOT_REQUIRED in unique:
+            return SkillContext.AMBIGUOUS
+        if SkillContext.AMBIGUOUS in unique:
             return SkillContext.AMBIGUOUS
         if SkillContext.REQUIRED in unique and SkillContext.PREFERRED in unique:
             return SkillContext.REQUIRED
+        if SkillContext.POSITIVE in unique and SkillContext.REQUIRED in unique:
+            return SkillContext.REQUIRED
+        if SkillContext.POSITIVE in unique and SkillContext.PREFERRED in unique:
+            return SkillContext.PREFERRED
         if SkillContext.POSITIVE in unique and SkillContext.LEARNING in unique:
             return SkillContext.AMBIGUOUS
         return contexts[0]

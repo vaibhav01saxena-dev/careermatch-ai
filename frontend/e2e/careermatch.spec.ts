@@ -194,4 +194,62 @@ test.describe("CareerMatch AI End-to-End Verification", () => {
     await expect(page.getByText("Backend Connection")).toBeVisible();
     await expect(page.getByText("Appearance & Theme")).toHaveCount(0);
   });
+
+  test("mobile layout keeps target job title visible with long resume filename", async ({
+    page,
+  }) => {
+    const longFilename =
+      "jordan_taylor_senior_backend_python_engineer_master_resume_final_version_2026_updated.pdf";
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    await expect(page.getByText("Resume & Job Matching Overview")).toBeVisible({
+      timeout: 20000,
+    });
+
+    await page.getByRole("button", { name: "New Analysis" }).first().click();
+    const pdfBuffer = buildSyntheticPdfBuffer([
+      "Jordan Long | jordan@example.com",
+      "Experience",
+      "- Built FastAPI REST APIs with SQLAlchemy handling 450+ daily requests.",
+      "Skills: Python, FastAPI, PostgreSQL, SQLAlchemy, REST API",
+    ]);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: longFilename,
+      mimeType: "application/pdf",
+      buffer: pdfBuffer,
+    });
+    await expect(
+      page.getByRole("button", { name: /Continue to Job Details/i })
+    ).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: /Continue to Job Details/i }).click();
+
+    await page.getByLabel(/Job Title/i).fill("Platform Backend Architect");
+    await page.getByLabel(/Company Name/i).fill("MobileVerify");
+    await page
+      .getByLabel(/Job Description/i)
+      .fill("Python, FastAPI, PostgreSQL, and SQLAlchemy are required. Redis is preferred but not required.");
+    await page.getByRole("button", { name: /Analyze Job & Continue/i }).click();
+    await page.getByRole("button", { name: /Run AI Matching/i }).click();
+
+    const heading = page.getByRole("heading", {
+      name: "Platform Backend Architect (MobileVerify)",
+    });
+    await expect(heading).toBeVisible({ timeout: 20000 });
+    const box = await heading.boundingBox();
+    expect(box).not.toBeNull();
+    expect((box?.height ?? 0) > 0 && (box?.width ?? 0) > 0).toBe(true);
+    expect((box?.x ?? 0) >= 0 && (box?.x ?? 0) + (box?.width ?? 0) <= 375).toBe(true);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth
+    );
+    expect(overflow, "Horizontal overflow on mobile results page").toBe(false);
+
+    // Clean up test resume
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.getByRole("button", { name: "Resumes" }).click();
+    await page.getByRole("button", { name: `Delete ${longFilename}` }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect(page.getByText(longFilename)).toHaveCount(0, { timeout: 10000 });
+  });
 });

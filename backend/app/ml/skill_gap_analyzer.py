@@ -28,25 +28,44 @@ SKILL_GAP_CATEGORIES: tuple[str, ...] = (
 )
 
 _PROGRAMMING_LANGUAGES: frozenset[str] = frozenset(
-    {"Python", "Java", "C++", "JavaScript", "TypeScript", "SQL"}
+    {"Python", "Java", "C++", "C#", "JavaScript", "TypeScript", "SQL"}
 )
 _WEB_DEVELOPMENT: frozenset[str] = frozenset(
-    {"HTML", "CSS", "React", "Node.js", "FastAPI", "Django", "Flask"}
+    {
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "React",
+        "Next.js",
+        "Node.js",
+        "Express.js",
+        "FastAPI",
+        "Django",
+        "Flask",
+        "Spring Boot",
+        ".NET",
+        "REST API",
+        "GraphQL",
+    }
 )
-_CLOUD_DEVOPS_FROM_TECH: frozenset[str] = frozenset({"Git", "Docker", "Linux"})
+_CLOUD_DEVOPS_FROM_TECH: frozenset[str] = frozenset({"Git", "pytest", "Docker", "Linux"})
 
 # Related canonical skills in the taxonomy for partial-match detection.
 _RELATED_SKILL_FAMILIES: tuple[tuple[str, frozenset[str]], ...] = (
     ("Python web frameworks", frozenset({"FastAPI", "Django", "Flask"})),
-    ("JavaScript/TypeScript ecosystem", frozenset({"JavaScript", "TypeScript", "React", "Node.js"})),
-    ("Relational SQL databases", frozenset({"SQL", "MySQL", "PostgreSQL", "SQLite"})),
+    ("JavaScript/TypeScript ecosystem", frozenset({"JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Express.js"})),
+    ("Relational SQL databases", frozenset({"SQL", "MySQL", "PostgreSQL", "SQLite", "SQLAlchemy"})),
     ("Cloud platforms", frozenset({"AWS", "Azure", "Google Cloud"})),
-    ("Deep learning frameworks", frozenset({"PyTorch", "TensorFlow", "Neural Networks"})),
+    ("Deep learning frameworks", frozenset({"PyTorch", "TensorFlow", "Neural Networks", "Transformers"})),
     ("LLM & GenAI stack", frozenset({"Generative AI", "Large Language Models", "RAG", "LangChain"})),
-    ("Core ML & NLP", frozenset({"Machine Learning", "Deep Learning", "Scikit-learn", "NLP"})),
-    ("Container & DevOps tooling", frozenset({"Docker", "Kubernetes", "CI/CD"})),
+    ("Core ML & NLP", frozenset({"Machine Learning", "Deep Learning", "Scikit-learn", "NLP", "Pandas", "NumPy"})),
+    ("Container & DevOps tooling", frozenset({"Docker", "Kubernetes", "CI/CD", "GitHub Actions", "Microservices"})),
 )
 
+_NOT_REQUIRED_SENTENCE_RE = re.compile(
+    r"\b(?:not\s+required|not\s+needed|not\s+necessary|optional\s*/\s*not\s+required)\b",
+    re.IGNORECASE,
+)
 _HIGH_PRIORITY_CUE_RE = re.compile(
     r"\b(required|must\s+have|essential|mandatory|core|strong|proficient|expert)\b",
     re.IGNORECASE,
@@ -61,19 +80,37 @@ _LEARNING_GUIDE: dict[str, tuple[str, str]] = {
     "Python": ("Data structures, type hints, async I/O, and packaging", "Build a CLI data-processing tool with pytest unit tests"),
     "Java": ("OOP, collections, streams, and Spring Boot basics", "Build a RESTful task service with JUnit tests"),
     "C++": ("Memory management, STL containers, and modern C++17/20", "Implement a fast command-line file indexer"),
+    "C#": ("OOP, LINQ, async/await, and ASP.NET Core basics", "Build a typed REST API service with xUnit tests"),
+    ".NET": ("ASP.NET Core middleware, dependency injection, and EF Core", "Create a containerized .NET Web API with PostgreSQL"),
     "JavaScript": ("ES6+ async/await, DOM APIs, and module bundling", "Build an interactive API consumer widget with fetch"),
     "TypeScript": ("Static typing, generics, interfaces, and strict mode", "Migrate a small JS API client to strict TypeScript"),
     "SQL": ("Joins, window functions, indexing, and query plans", "Design and query a normalized multi-table analytics schema"),
+    "SQLAlchemy": ("Declarative ORM models, sessions, migrations (Alembic), and query tuning", "Build a relational FastAPI data layer using SQLAlchemy 2.0 and Alembic"),
+    "Prisma": ("Schema modeling, migrations, and typed queries", "Build a TypeScript API backed by PostgreSQL and Prisma"),
+    "REST API": ("Resource modeling, HTTP semantics, validation, and OpenAPI docs", "Design and test a versioned REST API with pagination and error handling"),
+    "GraphQL": ("Schemas, resolvers, mutations, and N+1 prevention", "Implement a typed GraphQL API over an existing REST/DB layer"),
     "HTML": ("Semantic HTML5, forms, and accessibility (ARIA)", "Build an accessible multi-section resume preview page"),
     "CSS": ("Flexbox, Grid, responsive layouts, and CSS variables", "Create a responsive dashboard layout without external frameworks"),
+    "Tailwind CSS": ("Utility-first styling, design tokens, and responsive breakpoints", "Build a responsive dark-mode component library with Tailwind"),
     "React": ("Hooks, component state, routing, and API integration", "Build a job-tracker UI connected to a REST API"),
+    "Next.js": ("App Router, server/client components, and data fetching", "Build a full-stack portfolio tracker with Next.js"),
     "Node.js": ("Event loop, Express/Fastify APIs, and async error handling", "Create a file-upload and validation REST service"),
+    "Express.js": ("Routing, middleware, validation, and structured error handling", "Build a REST microservice with Express and automated tests"),
+    "Spring Boot": ("Controllers, JPA repositories, validation, and JUnit testing", "Build a layered Spring Boot CRUD service"),
     "FastAPI": ("Pydantic schemas, dependency injection, and OpenAPI", "Build a typed CRUD microservice with pytest TestClient tests"),
     "Django": ("ORM models, migrations, DRF serializers, and auth", "Build a job board API with Django REST Framework"),
     "Flask": ("Blueprints, request validation, and app factory pattern", "Create a lightweight REST API with pytest fixtures"),
     "Git": ("Branching strategies, rebasing, and pull-request workflows", "Practice feature-branching and conflict resolution in a repo"),
+    "pytest": ("Fixtures, parametrization, mocking, and coverage reporting", "Write a modular pytest suite covering edge cases and API routes"),
+    "GitHub Actions": ("Workflow YAML, matrix testing, caching, and artifact checks", "Set up CI pipelines running lint, pytest, and frontend builds"),
+    "Microservices": ("Service boundaries, API contracts, retries, and observability", "Decompose a monolith into two communicating services with health checks"),
+    "Nginx": ("Reverse proxying, TLS termination, gzip, and rate limiting", "Put Nginx in front of a FastAPI app with proper proxy headers"),
     "Docker": ("Dockerfiles, multi-stage builds, and Docker Compose", "Containerize a FastAPI + PostgreSQL app with Compose"),
     "Linux": ("Shell scripting, process management, and file permissions", "Write a bash health-check and log-rotation script"),
+    "Pandas": ("DataFrames, groupby aggregations, joins, and missing-data handling", "Build an exploratory data-cleaning script with Pandas"),
+    "NumPy": ("Vectorized operations, broadcasting, and matrix algebra", "Implement cosine similarity and batch normalization in NumPy"),
+    "Transformers": ("Tokenization, encoder models, batching, and inference optimization", "Compare pretrained embedding models on a retrieval benchmark"),
+    "ONNX Runtime": ("ONNX graph export, CPU execution providers, and inference latency tuning", "Serve a transformer embedding model with ONNX Runtime on CPU"),
     "Machine Learning": ("Feature engineering, cross-validation, and evaluation metrics", "Train and evaluate a classification pipeline with scikit-learn"),
     "Deep Learning": ("Backpropagation, regularization, and training loops", "Train a multi-layer neural network on tabular or text data"),
     "NLP": ("Tokenization, TF-IDF, NER, and text classification", "Build a document similarity and keyword extraction pipeline"),
@@ -170,7 +207,28 @@ def _classify_missing_skill_priority(
     job_description: str,
     gap_category: str,
 ) -> MissingSkillPriority:
-    """Classify missing skill importance using transparent sentence-level JD evidence."""
+    """Classify missing skill importance using consistent mention context and JD evidence."""
+    # Respect upstream context classification first so preferred/optional/ambiguous skills
+    # never contradict the extracted job requirement status.
+    if skill.mention_context == "preferred":
+        return MissingSkillPriority(
+            skill=skill.name,
+            priority=SkillPriority.LOW,
+            reason="Marked as preferred/optional in the job description (not a mandatory requirement).",
+        )
+    if skill.mention_context == "not_required":
+        return MissingSkillPriority(
+            skill=skill.name,
+            priority=SkillPriority.LOW,
+            reason="Explicitly marked as not required in the job description.",
+        )
+    if skill.mention_context == "ambiguous":
+        return MissingSkillPriority(
+            skill=skill.name,
+            priority=SkillPriority.MEDIUM,
+            reason="Mentioned with mixed requirement cues in the job description; verify whether it is required.",
+        )
+
     has_high_cue = False
     has_low_cue = False
     sentences = [s.strip() for s in re.split(r"[.!?\n]+", job_description) if s.strip()]
@@ -182,23 +240,24 @@ def _classify_missing_skill_priority(
             re.search(rf"(?<![A-Za-z0-9_+]){re.escape(v.lower())}(?![A-Za-z0-9_+])", lower_sentence)
             for v in variants
         ):
-            if _HIGH_PRIORITY_CUE_RE.search(sentence):
+            stripped_sentence = _NOT_REQUIRED_SENTENCE_RE.sub(" ", sentence)
+            if _HIGH_PRIORITY_CUE_RE.search(stripped_sentence):
                 has_high_cue = True
             if _LOW_PRIORITY_CUE_RE.search(sentence):
                 has_low_cue = True
 
-    if skill.mention_context == "preferred" or (has_low_cue and not has_high_cue and skill.occurrences < 2):
+    if has_low_cue and not has_high_cue and skill.mention_context != "required":
         return MissingSkillPriority(
             skill=skill.name,
             priority=SkillPriority.LOW,
-            reason="Marked as preferred/optional in the job description.",
+            reason="Marked as preferred/optional in the job description (not a mandatory requirement).",
         )
 
-    if skill.occurrences >= 2 or has_high_cue:
+    if skill.mention_context == "required" or skill.occurrences >= 2 or has_high_cue:
         reasons: list[str] = []
         if skill.occurrences >= 2:
             reasons.append(f"mentioned {skill.occurrences} times in the job description")
-        if has_high_cue:
+        if has_high_cue or skill.mention_context == "required":
             reasons.append("explicitly paired with requirement wording")
         return MissingSkillPriority(
             skill=skill.name,
@@ -261,10 +320,16 @@ def _build_learning_suggestions(
                 f"Build a small end-to-end sample project demonstrating {item.skill}",
             ),
         )
-        why = (
-            f"Requested in the '{job_title}' description under {gap_cat}; "
-            f"{item.reason.rstrip('.').lower()}."
-        )
+        if "preferred/optional" in item.reason.lower():
+            why = (
+                f"Listed as preferred/optional in the '{job_title}' description under {gap_cat}; "
+                f"{item.reason.rstrip('.').lower()}."
+            )
+        else:
+            why = (
+                f"Requested in the '{job_title}' description under {gap_cat}; "
+                f"{item.reason.rstrip('.').lower()}."
+            )
         suggestions.append(
             LearningSuggestion(
                 skill=item.skill,
@@ -294,6 +359,7 @@ def _build_recommendations(
     recommendations: list[str] = []
     high = priority_classification[SkillPriority.HIGH.value]
     medium = priority_classification[SkillPriority.MEDIUM.value]
+    low = priority_classification[SkillPriority.LOW.value]
 
     if not missing_skills:
         recommendations.append(
@@ -311,6 +377,14 @@ def _build_recommendations(
     if medium:
         recommendations.append(
             f"Build practical project experience with medium-priority missing skills: {', '.join(medium)}."
+        )
+    if low and not high and not medium:
+        recommendations.append(
+            f"Core detected skills are covered; consider optional/preferred skills ({', '.join(low)}) to further strengthen alignment."
+        )
+    elif low:
+        recommendations.append(
+            f"Optional/preferred skills to consider later (not mandatory): {', '.join(low)}."
         )
     if partial_matches:
         pairs = ", ".join(

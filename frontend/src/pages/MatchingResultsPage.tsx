@@ -110,10 +110,6 @@ export function MatchingResultsPage({
       ? jobAnalysis.company
       : null;
 
-  const detailMeta = `${resumeLabel} → ${jobTitleLabel}${
-    companyLabel ? ` (${companyLabel})` : ""
-  }`;
-
   const high = skillGaps?.priority_classification["High Priority"] ?? [];
   const medium = skillGaps?.priority_classification["Medium Priority"] ?? [];
   const low = skillGaps?.priority_classification["Low Priority"] ?? [];
@@ -161,9 +157,16 @@ export function MatchingResultsPage({
       <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] pb-3.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
           <p className="eyebrow">Analysis Workspace</p>
-          <h1 className="mt-1 truncate font-serif text-[26px] font-normal leading-[1.15] tracking-[-0.02em] text-[var(--text-primary)]">
-            {detailMeta}
+          <h1 className="mt-1 break-words font-serif text-[22px] font-normal leading-[1.2] tracking-[-0.02em] text-[var(--text-primary)] sm:text-[26px]">
+            {jobTitleLabel}
+            {companyLabel ? ` (${companyLabel})` : ""}
           </h1>
+          <p
+            className="mt-1 truncate font-mono text-[11.5px] text-[var(--text-muted)]"
+            title={resumeLabel}
+          >
+            {resumeLabel}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

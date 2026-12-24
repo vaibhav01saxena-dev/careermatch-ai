@@ -55,10 +55,87 @@ _WEAK_PHRASE_RE = re.compile(
     re.IGNORECASE,
 )
 
+_NON_METRIC_PATTERNS: tuple[re.Pattern[str], ...] = (
+    # Phone numbers (e.g. +1 555-123-4567, (555) 123-4567)
+    _PHONE_RE,
+    # Calendar dates & year ranges (e.g. 01/2025, 2024-05-01, Jan 2025, 2021 - 2024, 2024)
+    re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\b"),
+    re.compile(r"\b\d{1,2}/\d{4}\b"),
+    re.compile(r"\b\d{4}-\d{2}-\d{2}\b"),
+    re.compile(
+        r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{4}\b",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\b(?:19|20)\d{2}\s*[-–—]\s*(?:(?:19|20)\d{2}|present|current)\b", re.IGNORECASE),
+    re.compile(r"\b(?:19|20)\d{2}\b"),
+    # Software & library versions (e.g. v2.1.0, Python 3.13, React 18, HTTP/2, ES6, HTML5, CSS3)
+    re.compile(r"\bv\d+(?:\.\d+){1,3}\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:python|node\.?js|node|react|next\.?js|angular|vue|django|flask|fastapi|java|c\+\+|c#|postgres(?:ql)?|mysql|redis|docker|kubernetes|ubuntu|windows|ios|android|typescript|sqlalchemy|onnx|http/?|es|html|css)\s*v?\d+(?:\.\d+)*\b",
+        re.IGNORECASE,
+    ),
+)
+
+_METRIC_MODIFIERS = (
+    r"(?:daily|monthly|weekly|annual|yearly|active|concurrent|unique|total|production|"
+    r"enterprise|internal|external|automated|core|new|avg\.?|average|peak|registered|"
+    r"customer|client|backend|frontend|api|data|ml|cloud|unit|integration|e2e|end-to-end|"
+    r"estimated|approx\.?|approximately|over|up\s+to|per-second|per-day)"
+)
+
+_METRIC_UNITS = (
+    r"(?:users|customers|clients|subscribers|visitors|requests|req/s|req/sec|requests/day|"
+    r"requests/sec|requests/s|requests/min|rps|qps|tps|rpm|transactions|events|records|"
+    r"rows|documents|docs|files|queries|messages|jobs|tickets|deployments|builds|releases|"
+    r"pipelines|repositories|repos|services|microservices|endpoints|apis|servers|nodes|"
+    r"containers|clusters|models|datasets|features|tests|test\s+cases|engineers|developers|"
+    r"team\s+members|teams|projects|applications|apps|products|accounts|orders|calls|"
+    r"sessions|leads|pages|screens|components|ms|milliseconds|msec|secs?|seconds|mins?|"
+    r"minutes|hrs?|hours|days|kb|mb|gb|tb|pb)"
+)
+
 _QUANTIFIABLE_RE = re.compile(
-    r"(?:\b\d+(?:\.\d+)?%|\$\s?\d+(?:,\d{3})*(?:\.\d+)?[kKmMbB]?|\b\d+(?:\.\d+)?x\b|\b\d+(?:,\d{3})*\s*(?:users|customers|clients|requests|ms|seconds|minutes|hours|days|projects|apis|microservices|models|tests|engineers|team\s+members)\b)",
+    rf"(?:"
+    # Percentages and ranges: 35%, 99.9%, 15-25%, 20–30%
+    rf"\b\d+(?:\.\d+)?(?:\s*[-–—]\s*\d+(?:\.\d+)?)?\s*%|"
+    # Currency values & ranges: $50k, $1.2M, $12,000, $10k-$20k, €25k, £100k
+    rf"[$€£]\s?\d+(?:,\d{{3}})*(?:\.\d+)?[kKmMbB]?\+?(?:\s*[-–—]\s*[$€£]?\s?\d+(?:,\d{{3}})*(?:\.\d+)?[kKmMbB]?\+?)?|"
+    # Multipliers & ranges: 2x, 3.5x, 3x-5x
+    rf"\b\d+(?:\.\d+)?[xX](?:\s*[-–—]\s*\d+(?:\.\d+)?[xX])?\b|"
+    # Scale/throughput/latency counts with optional +, k/m/b suffix, range, and up to 2 modifiers:
+    # e.g. "450+ daily requests", "10k+ monthly active users", "100-200 ms", "50000 requests per day"
+    rf"\b\d+(?:,\d{{3}})*(?:\.\d+)?[kKmMbB]?\+?(?:\s*[-–—]\s*\d+(?:,\d{{3}})*(?:\.\d+)?[kKmMbB]?\+?)?"
+    rf"(?:\s+{_METRIC_MODIFIERS}){{0,2}}\s+{_METRIC_UNITS}\b|"
+    # Compact numeric latency seconds/ms: 2.5s, 120ms, 500GB
+    rf"\b\d+(?:\.\d+)?\s*(?:ms|kb|mb|gb|tb|pb|rps|qps|tps|rpm)\b|"
+    # Standalone compact throughput rate like "200/day" or "50/sec"
+    rf"\b\d+(?:,\d{{3}})*\+?\s*/\s*(?:sec|second|min|minute|hr|hour|day|week|month|year)\b"
+    rf")",
     re.IGNORECASE,
 )
+
+_NOT_REQUIRED_SENTENCE_RE = re.compile(
+    r"\b(?:not\s+required|not\s+needed|not\s+necessary|optional\s*/\s*not\s+required)\b",
+    re.IGNORECASE,
+)
+_OPTIONAL_SENTENCE_RE = re.compile(
+    r"\b(?:preferred|nice\s+to\s+have|nice-to-have|bonus|optional|a\s+plus|good\s+to\s+have|desirable|not\s+required|not\s+needed|not\s+necessary)\b",
+    re.IGNORECASE,
+)
+_CORE_REQUIRED_SENTENCE_RE = re.compile(
+    r"\b(?:required|must\s+have|mandatory|essential|core\s+responsibility|responsibilities|you\s+will|will\s+design|will\s+build|will\s+lead)\b",
+    re.IGNORECASE,
+)
+
+
+def _extract_quantifiable_metrics(text: str) -> list[str]:
+    """Extract meaningful quantifiable achievement metrics while ignoring dates, phones, and versions."""
+    if not text:
+        return []
+    sanitized = text
+    for pattern in _NON_METRIC_PATTERNS:
+        sanitized = pattern.sub(lambda m: " " * len(m.group(0)), sanitized)
+    return [m.group(0).strip() for m in _QUANTIFIABLE_RE.finditer(sanitized)]
 
 _STOPWORDS: frozenset[str] = frozenset({
     "the", "and", "for", "with", "that", "this", "from", "are", "was", "were",
@@ -167,7 +244,7 @@ def _rewrite_weak_bullet(bullet: str) -> BulletImprovement | None:
     assistance is never upgraded to sole engineering ownership) and returns None when
     a factual improvement cannot be generated safely.
     """
-    has_metric = bool(_QUANTIFIABLE_RE.search(bullet))
+    has_metric = bool(_extract_quantifiable_metrics(bullet))
     assist_match = _ASSIST_PHRASE_RE.match(bullet)
     part_match = _PARTICIPATION_PHRASE_RE.match(bullet)
     duty_match = _DUTY_PHRASE_RE.match(bullet)
@@ -247,6 +324,12 @@ def _compute_chunked_relevance(
         s.strip()
         for s in re.split(r"[.\n]+", job_description)
         if len(s.strip().split()) >= 5
+        and not (
+            _OPTIONAL_SENTENCE_RE.search(s)
+            and not _CORE_REQUIRED_SENTENCE_RE.search(
+                _NOT_REQUIRED_SENTENCE_RE.sub(" ", s)
+            )
+        )
     ][:10]
 
     # Broad lexical coverage across resume and JD chunks.
@@ -352,6 +435,7 @@ def analyze_and_improve_resume(
     job_title: str | None = None,
     gap_report: SkillGapReport | None = None,
     semantic_matcher: SemanticMatcher | None = None,
+    job_skills: list[ExtractedSkill] | None = None,
 ) -> ResumeImprovementData:
     """Evaluate resume quality, compute transparent scores, and generate improvements."""
     cleaned_text = resume_text.strip()
@@ -373,11 +457,47 @@ def analyze_and_improve_resume(
     section_score = (present_core / len(core_sections)) * 100.0
     structure_score = round(0.4 * contact_score + 0.6 * section_score, 2)
 
-    # 2. Skills Alignment
+    # 2. Skills Alignment (distinguish required/core skills from preferred/optional skills)
+    preferred_names: set[str] = set()
+    if job_skills:
+        preferred_names = {
+            s.name for s in job_skills if s.mention_context == "preferred"
+        }
+    elif gap_report is not None:
+        preferred_names = {
+            d.skill
+            for d in gap_report.priority_details
+            if "preferred/optional" in d.reason.lower()
+        }
+
+    skills_reason_extra = ""
     if gap_report is not None:
-        total_job_skills = len(gap_report.matching_skills) + len(gap_report.missing_skills)
-        if total_job_skills > 0:
-            skills_score = round((len(gap_report.matching_skills) / total_job_skills) * 100.0, 2)
+        all_job_skills = set(gap_report.matching_skills) | set(gap_report.missing_skills)
+        core_job_skills = all_job_skills - preferred_names
+        if all_job_skills:
+            if core_job_skills:
+                core_matched = len(set(gap_report.matching_skills) & core_job_skills)
+                pref_total = len(preferred_names & all_job_skills)
+                pref_matched = len(set(gap_report.matching_skills) & preferred_names)
+                denom = len(core_job_skills) + 0.25 * pref_total
+                numer = core_matched + 0.25 * pref_matched
+                skills_score = round((numer / denom) * 100.0, 2)
+                if pref_total > 0:
+                    skills_reason_extra = (
+                        f" Matched {core_matched}/{len(core_job_skills)} required/core "
+                        f"and {pref_matched}/{pref_total} preferred/optional skills."
+                    )
+                else:
+                    skills_reason_extra = (
+                        f" Matched {core_matched}/{len(core_job_skills)} detected job skills."
+                    )
+            else:
+                # Job only lists preferred/optional skills
+                pref_matched = len(gap_report.matching_skills)
+                skills_score = round((pref_matched / len(all_job_skills)) * 100.0, 2)
+                skills_reason_extra = (
+                    f" Matched {pref_matched}/{len(all_job_skills)} preferred/optional skills."
+                )
         else:
             skills_score = min(100.0, round(len(resume_skills) * 12.5, 2))
     else:
@@ -397,7 +517,7 @@ def analyze_and_improve_resume(
     strong_verb_hits = sum(
         1 for w in words if w.lower() in _STRONG_ACTION_VERBS
     )
-    metric_hits = len(_QUANTIFIABLE_RE.findall(cleaned_text))
+    metric_hits = len(_extract_quantifiable_metrics(cleaned_text))
     verb_score = min(100.0, strong_verb_hits * 20.0)
     metric_score = min(100.0, metric_hits * 25.0)
     achievement_score = round(0.5 * verb_score + 0.5 * metric_score, 2)
@@ -429,9 +549,9 @@ def analyze_and_improve_resume(
     # Weighted Overall Quality Score
     weights = {
         "Structure & Completeness": (structure_score, settings.quality_weight_structure, f"Detected {present_core}/5 core sections and {'complete' if contact_score >= 70 else 'partial'} contact details."),
-        "Skills Alignment": (skills_score, settings.quality_weight_skills, f"Based on {len(resume_skills)} detected skills" + (f" vs {job_title or 'target job'}." if gap_report else ".")),
+        "Skills Alignment": (skills_score, settings.quality_weight_skills, f"Based on {len(resume_skills)} detected skills" + (f" vs {job_title or 'target job'}." + skills_reason_extra if gap_report else ".")),
         "Experience Relevance": (relevance_score, settings.quality_weight_experience, f"Evaluated via {'chunked semantic + lexical' if scoring_method == 'hybrid' else 'chunked TF-IDF lexical'} alignment."),
-        "Achievement Clarity": (achievement_score, settings.quality_weight_achievements, f"Found {strong_verb_hits} strong action verbs and {metric_hits} quantifiable metrics."),
+        "Achievement Clarity": (achievement_score, settings.quality_weight_achievements, f"Found {strong_verb_hits} strong action verb{'' if strong_verb_hits == 1 else 's'} and {metric_hits} quantifiable metric{'' if metric_hits == 1 else 's'}."),
         "Readability & Formatting": (readability_score, settings.quality_weight_readability, f"Word count: {word_count}; basic extractability and keyword repetition check."),
     }
 
@@ -474,8 +594,11 @@ def analyze_and_improve_resume(
 
     if metric_hits >= 2:
         strengths.append(f"Includes {metric_hits} quantifiable achievement indicators.")
+    elif metric_hits == 1:
+        strengths.append("Includes 1 quantifiable achievement indicator.")
+        weaknesses.append("Only 1 quantifiable metric detected; adding verified metrics to additional bullets would strengthen evidence of impact.")
     else:
-        weaknesses.append("Few or no quantifiable metrics (%, $, scale, or latency improvements).")
+        weaknesses.append("No quantifiable metrics detected (%, $, scale, or latency improvements).")
 
     if repeated_keywords:
         weaknesses.append(f"Excessive repetition of keywords: {', '.join(repeated_keywords[:5])}.")
@@ -510,7 +633,7 @@ def analyze_and_improve_resume(
             ImprovementRecommendation(
                 priority=SkillPriority.HIGH,
                 problem="Insufficient quantifiable achievements",
-                evidence=f"Detected {metric_hits} measurable metrics across {word_count} words.",
+                evidence=f"Detected {metric_hits} measurable metric{'' if metric_hits == 1 else 's'} across {word_count} words.",
                 why_it_matters="Quantified outcomes demonstrate concrete engineering impact rather than generic duties.",
                 suggested_action="Add verified metrics (e.g., latency reduction, test coverage %, or user scale) to key bullets.",
                 section="Experience / Projects",

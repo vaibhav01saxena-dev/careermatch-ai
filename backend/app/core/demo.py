@@ -409,38 +409,56 @@ def delete_session_data(
 
 
 def seed_demo_resumes(db: Session) -> None:
-    """Idempotently seed synthetic sample resumes for public demo mode."""
-    existing_ids = {
-        row[0]
-        for row in db.execute(
-            select(Resume.id).where(
-                Resume.id.in_([item["id"] for item in DEMO_SYNTHETIC_RESUMES])
-            )
-        ).all()
+    """Idempotently seed and refresh synthetic sample resumes for public demo mode."""
+    target_ids = [item["id"] for item in DEMO_SYNTHETIC_RESUMES]
+    existing_rows = {
+        row.id: row
+        for row in db.scalars(select(Resume).where(Resume.id.in_(target_ids))).all()
     }
-    if len(existing_ids) == len(DEMO_SYNTHETIC_RESUMES):
-        return
     extractor = SkillExtractor()
+    dirty = False
     for item in DEMO_SYNTHETIC_RESUMES:
-        if item["id"] in existing_ids:
-            continue
         text = item["extracted_text"]
-        skills = extractor.extract_from_pages([(1, text)], context_mode="resume")
-        row = Resume(
-            id=item["id"],
-            original_filename=item["original_filename"],
-            stored_filename=item["stored_filename"],
-            content_hash=None,
-            extracted_text=text,
-            pages_json=[{"page_number": 1, "text": text, "has_text": True}],
-            page_count=item["page_count"],
-            extracted_skills=[s.model_dump() for s in skills],
-            processing_status="ready",
-            session_id=DEMO_SEED_SESSION_ID,
-            error_message=None,
-        )
-        db.add(row)
-    db.commit()
+        fresh_skills = [
+            s.model_dump()
+            for s in extractor.extract_from_pages([(1, text)], context_mode="resume")
+        ]
+        existing = existing_rows.get(item["id"])
+        if existing is None:
+            row = Resume(
+                id=item["id"],
+                original_filename=item["original_filename"],
+                stored_filename=item["stored_filename"],
+                content_hash=None,
+                extracted_text=text,
+                pages_json=[{"page_number": 1, "text": text, "has_text": True}],
+                page_count=item["page_count"],
+                extracted_skills=fresh_skills,
+                processing_status="ready",
+                session_id=DEMO_SEED_SESSION_ID,
+                error_message=None,
+            )
+            db.add(row)
+            dirty = True
+            continue
+
+        # Refresh existing demo seed rows whenever taxonomy updates or text changed.
+        if (
+            existing.extracted_text != text
+            or existing.extracted_skills != fresh_skills
+            or existing.original_filename != item["original_filename"]
+        ):
+            existing.original_filename = item["original_filename"]
+            existing.stored_filename = item["stored_filename"]
+            existing.extracted_text = text
+            existing.pages_json = [{"page_number": 1, "text": text, "has_text": True}]
+            existing.page_count = item["page_count"]
+            existing.extracted_skills = fresh_skills
+            existing.processing_status = "ready"
+            dirty = True
+
+    if dirty:
+        db.commit()
 
 
 def cleanup_expired_demo_records(db: Session, settings: Settings) -> dict[str, int]:

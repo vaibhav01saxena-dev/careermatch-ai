@@ -204,6 +204,7 @@ def generate_analysis_improvement_report(
         job_title=job_row.title,
         gap_report=gap_report,
         semantic_matcher=matcher,
+        job_skills=job_skills,
     )
     return _persist_report(
         db=db,

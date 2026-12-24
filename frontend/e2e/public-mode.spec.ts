@@ -99,7 +99,12 @@ test.describe("CareerMatch AI Public Mode End-to-End Verification", () => {
 
     // Verify private Resume Library shows personal upload + 3 shared Sample resumes
     await pageA.getByRole("button", { name: "Resumes" }).first().click();
-    await expect(pageA.getByText("public_personal_resume.pdf", { exact: true })).toBeVisible();
+    await expect(
+      pageA.getByRole("heading", { name: /Resume Library/i })
+    ).toBeVisible({ timeout: 10000 });
+    await expect(
+      pageA.getByRole("cell", { name: "public_personal_resume.pdf", exact: true })
+    ).toBeVisible();
     await expect(pageA.getByText("Sample").first()).toBeVisible();
 
     // Verify History shows the saved analysis and reopens it
