@@ -15,7 +15,7 @@ const BADGE_MAP = {
   neutral: "slate",
   high: "rose",
   medium: "amber",
-  low: "sky",
+  low: "amber",
 } as const;
 
 export function SkillBadgeList({
@@ -31,12 +31,12 @@ export function SkillBadgeList({
         <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">
           {title}
         </h3>
-        <span className="font-mono text-[12px] tabular-nums text-[var(--text-muted)]">
+        <span className="text-[12px] tabular-nums text-[var(--text-muted)]">
           {skills.length}
         </span>
       </div>
       {skills.length === 0 ? (
-        <p className="mt-2.5 text-[13px] text-[var(--text-secondary)]">
+        <p className="mt-2.5 text-[12.5px] text-[var(--text-secondary)]">
           {emptyMessage}
         </p>
       ) : (

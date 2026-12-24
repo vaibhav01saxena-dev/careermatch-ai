@@ -63,7 +63,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#202622]/40 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
@@ -71,7 +71,7 @@ export function ConfirmDialog({
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-md rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-xl"
+        className="w-full max-w-md rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-[0_12px_32px_rgba(32,38,34,0.12)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -81,7 +81,7 @@ export function ConfirmDialog({
             </div>
             <h3
               id="confirm-dialog-title"
-              className="text-[15px] font-semibold text-[var(--text-primary)]"
+              className="font-serif text-[22px] font-normal leading-tight text-[var(--text-primary)]"
             >
               {title}
             </h3>
@@ -105,14 +105,14 @@ export function ConfirmDialog({
             ref={cancelBtnRef}
             type="button"
             onClick={onCancel}
-            className="rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-1.5 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface)]"
+            className="h-9 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-elevated)]"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-md bg-[#c93b42] px-3.5 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#b53037]"
+            className="h-9 rounded-md bg-[var(--error)] px-3.5 text-[13px] font-medium text-white transition-opacity hover:opacity-90"
           >
             {confirmLabel}
           </button>

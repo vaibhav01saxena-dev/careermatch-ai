@@ -85,16 +85,17 @@ test.describe("CareerMatch AI Public Mode End-to-End Verification", () => {
     await pageA.getByRole("button", { name: /Run AI Matching/i }).click();
 
     // Verify Matching Results + Improvement + Learning Roadmap
-    await expect(pageA.getByText("Combined Match Score")).toBeVisible({
+    await expect(pageA.getByText("Document Similarity")).toBeVisible({
       timeout: 20000,
     });
     await pageA
-      .getByRole("tab", { name: /Resume Improvement & Roadmap/i })
+      .getByRole("tab", { name: /Resume Improvements/i })
       .click();
     await pageA.getByRole("button", { name: /Generate Improvement Report/i }).click();
     await expect(
       pageA.getByText("Resume Quality Score", { exact: true })
     ).toBeVisible({ timeout: 20000 });
+    await pageA.getByRole("tab", { name: /Learning Roadmap/i }).click();
     await expect(pageA.getByText("Personalized Learning Roadmap")).toBeVisible();
 
     // Verify private Resume Library shows personal upload + 3 shared Sample resumes
@@ -103,7 +104,7 @@ test.describe("CareerMatch AI Public Mode End-to-End Verification", () => {
       pageA.getByRole("heading", { name: /Resume Library/i })
     ).toBeVisible({ timeout: 10000 });
     await expect(
-      pageA.getByRole("cell", { name: "public_personal_resume.pdf", exact: true })
+      pageA.getByText("public_personal_resume.pdf", { exact: true }).first()
     ).toBeVisible();
     await expect(pageA.getByText("Sample").first()).toBeVisible();
 
