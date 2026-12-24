@@ -19,6 +19,7 @@ import {
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import type {
+  ExtractedSkill,
   JobAnalyzeRequest,
   JobAnalyzeResponse,
   ResumeSummary,
@@ -49,6 +50,51 @@ const STEPS = [
   { id: 3, label: "Job Details" },
   { id: 4, label: "Run Match" },
 ] as const;
+
+function formatJobSkillsSummary(skills: ExtractedSkill[]): string {
+  const activeSkills = skills.filter(
+    (s) => s.mention_context !== "not_required" && s.mention_context !== "negated"
+  );
+  if (activeSkills.length === 0) {
+    return "No recognized skills detected";
+  }
+
+  let required = 0;
+  let preferred = 0;
+  let ambiguous = 0;
+  let unspecified = 0;
+
+  for (const skill of activeSkills) {
+    if (skill.mention_context === "required") {
+      required += 1;
+    } else if (skill.mention_context === "preferred") {
+      preferred += 1;
+    } else if (skill.mention_context === "ambiguous") {
+      ambiguous += 1;
+    } else {
+      unspecified += 1;
+    }
+  }
+
+  const parts: string[] = [];
+  if (required > 0) {
+    parts.push(`${required} required ${required === 1 ? "skill" : "skills"}`);
+  }
+  if (preferred > 0) {
+    parts.push(`${preferred} preferred ${preferred === 1 ? "skill" : "skills"}`);
+  }
+  if (ambiguous > 0) {
+    parts.push(`${ambiguous} ambiguous ${ambiguous === 1 ? "skill" : "skills"}`);
+  }
+  if (unspecified > 0) {
+    const label = parts.length > 0 ? "other" : "detected";
+    parts.push(
+      `${unspecified} ${label === "other" ? `other ${unspecified === 1 ? "skill" : "skills"} detected` : `${unspecified === 1 ? "skill" : "skills"} detected`}`
+    );
+  }
+
+  return parts.join(" · ");
+}
 
 export function NewAnalysisPage({
   resumes,
@@ -569,8 +615,11 @@ export function NewAnalysisPage({
                 {jobAnalysis.title}
                 {jobAnalysis.company ? ` — ${jobAnalysis.company}` : ""}
               </p>
-              <p className="mt-1 font-mono text-[12px] text-[var(--text-secondary)]">
-                {jobAnalysis.extracted_skills.length} required skills detected
+              <p
+                data-testid="job-skills-summary"
+                className="mt-1 font-mono text-[12px] text-[var(--text-secondary)]"
+              >
+                {formatJobSkillsSummary(jobAnalysis.extracted_skills)}
               </p>
             </div>
           </div>

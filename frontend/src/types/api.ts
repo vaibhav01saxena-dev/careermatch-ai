@@ -47,12 +47,23 @@ export interface ResumeUploadResponse {
   error: string | null;
 }
 
+export type SkillMentionContext =
+  | "positive"
+  | "negated"
+  | "learning"
+  | "required"
+  | "preferred"
+  | "not_required"
+  | "ambiguous";
+
 export interface ExtractedSkill {
   name: string;
   category: string;
   matched_text: string[];
   occurrences: number;
   pages: number[];
+  mention_context?: SkillMentionContext;
+  evidence_snippets?: string[];
 }
 
 export interface SkillExtractionResponse {

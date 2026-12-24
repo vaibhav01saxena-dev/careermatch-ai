@@ -132,4 +132,45 @@ test.describe("CareerMatch AI Public Mode End-to-End Verification", () => {
 
     await contextA.close();
   });
+
+  test("pre-matching confirmation displays accurate required, preferred, and ambiguous skill counts", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "New Analysis" }).first()).toBeVisible({
+      timeout: 15000,
+    });
+
+    await page.getByRole("button", { name: "New Analysis" }).first().click();
+    await page.getByRole("button", { name: /jordan_taylor_backend_demo\.pdf/i }).click();
+    await expect(
+      page.getByRole("button", { name: /Continue to Job Details/i })
+    ).toBeVisible({ timeout: 15000 });
+    await page.getByRole("button", { name: /Continue to Job Details/i }).click();
+
+    await page.getByLabel(/Job Title/i).fill("Backend Python Engineer");
+    await page
+      .getByLabel(/Job Description/i)
+      .fill(
+        "Python, FastAPI, PostgreSQL, SQLAlchemy, and REST APIs are required. Redis and Kubernetes are preferred but not required. Docker is not required for this role."
+      );
+    await page.getByRole("button", { name: /Analyze Job & Continue/i }).click();
+
+    const summary = page.getByTestId("job-skills-summary");
+    await expect(summary).toBeVisible({ timeout: 15000 });
+    await expect(summary).toHaveText("5 required skills · 2 preferred skills");
+    await expect(page.getByText(/7 required skills/i)).toHaveCount(0);
+
+    // Verify ambiguous and unspecified mentions are never counted as mandatory required skills
+    await page.getByRole("button", { name: /Edit Job/i }).click();
+    await page
+      .getByLabel(/Job Description/i)
+      .fill(
+        "Python is required. GraphQL is required for service A. GraphQL is not required for service B. Redis is preferred but not required. Experience with FastAPI."
+      );
+    await page.getByRole("button", { name: /Analyze Job & Continue/i }).click();
+    await expect(summary).toHaveText(
+      "1 required skill · 1 preferred skill · 1 ambiguous skill · 1 other skill detected"
+    );
+  });
 });
