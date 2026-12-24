@@ -29,16 +29,23 @@ CareerMatch AI combines:
 ### Workspace Overview
 ![CareerMatch AI Workspace](docs/screenshots/workspace.png)
 
+### New Analysis & Requirement Classification
+![New Analysis Confirmation](docs/screenshots/new-analysis.png)
+
 ### Document-First Split-View Analysis
 ![Split-View Matching Results](docs/screenshots/matching-results.png)
 
 ### Resume Improvement & Evidence Highlighting
 ![Resume Improvement Workspace](docs/screenshots/resume-improvement.png)
 
-### Personalized Learning Roadmap & History
-| Learning Roadmap | Analysis History |
+### Personalized Learning Roadmap, Resume Library & History
+| Learning Roadmap | Resume Library |
 |---|---|
-| ![Learning Roadmap](docs/screenshots/learning-roadmap.png) | ![Analysis History](docs/screenshots/analysis-history.png) |
+| ![Learning Roadmap](docs/screenshots/learning-roadmap.png) | ![Resume Library](docs/screenshots/resume-library.png) |
+
+| Analysis History | Mobile Workspace |
+|---|---|
+| ![Analysis History](docs/screenshots/analysis-history.png) | ![Mobile Workspace](docs/screenshots/mobile-view.png) |
 
 ---
 
