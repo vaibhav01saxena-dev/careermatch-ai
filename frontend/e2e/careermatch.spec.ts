@@ -50,11 +50,14 @@ test.describe("CareerMatch AI End-to-End Verification", () => {
     // 1. Open Dashboard
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    await expect(page.getByText("Resume & Job Matching Overview")).toBeVisible();
+    await expect(page.getByText("Your next career move starts here.")).toBeVisible();
     await expect(page.getByText("Semantic AI Ready")).toBeVisible({ timeout: 20000 });
 
     // 2. Navigate to New Analysis and upload synthetic PDF
     await page.getByRole("button", { name: "New Analysis" }).first().click();
+    await expect(
+      page.getByRole("heading", { name: /Prepare Resume & Role Comparison/i })
+    ).toBeVisible();
     const pdfBuffer = buildSyntheticPdfBuffer([
       "Jane Doe | jane@example.com | 555-123-4567",
       "Summary",
@@ -92,34 +95,42 @@ test.describe("CareerMatch AI End-to-End Verification", () => {
     await page.getByRole("button", { name: /Run AI Matching/i }).click();
 
     // 6-8. View matching scores, actual job title/company, skills, and skill gaps
-    await expect(page.getByText("Combined Match Score")).toBeVisible({ timeout: 20000 });
+    await expect(page.getByText("Document Similarity")).toBeVisible({ timeout: 20000 });
     await expect(page.getByText(/Senior Cloud Python Engineer \(Acme E2E\)/)).toBeVisible();
     await expect(page.getByText("Hybrid (TF-IDF + Semantic AI)")).toBeVisible();
     await expect(page.getByText("High Priority Gaps")).toBeVisible();
     await page.screenshot({ path: "e2e/screenshots/matching-results.png", fullPage: true });
 
-    // 9-13. Keyboard arrow navigation to Resume Improvement tab & copy bullet
-    const matchingTab = page.getByRole("tab", { name: /Match & Skill Gaps/i });
+    // 9-13. Keyboard arrow navigation to Resume Improvements tab & copy bullet
+    const matchingTab = page.getByRole("tab", { name: /Match Analysis/i });
     await matchingTab.focus();
     await page.keyboard.press("ArrowRight");
     await expect(
-      page.getByRole("tab", { name: /Resume Improvement & Roadmap/i })
+      page.getByRole("tab", { name: /Resume Improvements/i })
     ).toHaveAttribute("aria-selected", "true");
     await page.getByRole("button", { name: /Generate Improvement Report/i }).click();
     await expect(
       page.getByText("Resume Quality Score", { exact: true })
     ).toBeVisible({ timeout: 20000 });
     await expect(page.getByText("Bullet Point Improvements")).toBeVisible();
-    await expect(page.getByText("Personalized Learning Roadmap")).toBeVisible();
     await page.screenshot({ path: "e2e/screenshots/resume-improvement.png", fullPage: true });
 
-    await page.getByRole("button", { name: "Copy" }).first().click();
-    await expect(page.getByText("Copied")).toBeVisible();
+    await page.getByRole("button", { name: "Copy", exact: true }).first().click();
+    await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+
+    // Dedicated Learning Roadmap tab via keyboard navigation
+    await page.getByRole("tab", { name: /Resume Improvements/i }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(
+      page.getByRole("tab", { name: /Learning Roadmap/i })
+    ).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Personalized Learning Roadmap")).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/learning-roadmap.png", fullPage: true });
 
     // 14-15. Open Resume Library & reuse resume
     await page.getByRole("button", { name: "Resumes" }).first().click();
     await expect(
-      page.getByRole("cell", { name: "e2e_synthetic_jane.pdf", exact: true })
+      page.getByText("e2e_synthetic_jane.pdf", { exact: true }).first()
     ).toBeVisible();
     await page.screenshot({ path: "e2e/screenshots/resume-library.png", fullPage: true });
     await page.getByRole("button", { name: "Use for Analysis" }).first().click();
@@ -134,12 +145,17 @@ test.describe("CareerMatch AI End-to-End Verification", () => {
     await page.getByRole("button", { name: "History" }).first().click();
     await expect(page.getByText("Senior Cloud Python Engineer").first()).toBeVisible();
     await page.getByRole("button", { name: "Open Report" }).first().click();
-    await expect(page.getByText("Combined Match Score")).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Match Analysis/i })).toBeVisible();
+    await expect(page.getByText("Document Similarity")).toBeVisible();
 
-    // Capture populated workspace
+    // Capture populated workspace & settings
     await page.getByRole("button", { name: "Workspace" }).first().click();
-    await expect(page.getByText("Recent Analysis Reports")).toBeVisible();
+    await expect(page.getByText("Recent Analyses")).toBeVisible();
     await page.screenshot({ path: "e2e/screenshots/dashboard.png", fullPage: true });
+
+    await page.getByRole("button", { name: "Settings" }).first().click();
+    await expect(page.getByText("Settings and Privacy")).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/settings.png", fullPage: true });
 
     // 19. Delete test resume (cascades analyses & reports)
     await page.getByRole("button", { name: "Resumes" }).first().click();
@@ -160,6 +176,9 @@ test.describe("CareerMatch AI End-to-End Verification", () => {
 
     // Validation checks on New Analysis
     await page.getByRole("button", { name: "New Analysis" }).first().click();
+    await expect(
+      page.getByRole("heading", { name: /Prepare Resume & Role Comparison/i })
+    ).toBeVisible();
     await page.locator('input[type="file"]').setInputFiles({
       name: "invalid.txt",
       mimeType: "text/plain",
@@ -167,8 +186,8 @@ test.describe("CareerMatch AI End-to-End Verification", () => {
     });
     await expect(page.getByText("Only PDF (.pdf) files are supported.")).toBeVisible();
 
-    // Fixed dark theme (no theme switcher, stored light preference ignored)
-    await expect(page.locator("html")).toHaveClass(/dark/);
+    // Fixed editorial light theme (no theme switcher, stored preference ignored)
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
     await expect(
       page.getByRole("button", { name: /Switch to (dark|light) mode/i })
     ).toHaveCount(0);
@@ -191,7 +210,7 @@ test.describe("CareerMatch AI End-to-End Verification", () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.getByRole("button", { name: "Open navigation" }).click();
     await page.getByRole("button", { name: "Settings" }).click();
-    await expect(page.getByText("Backend Connection")).toBeVisible();
+    await expect(page.getByText("AI Engine Status")).toBeVisible();
     await expect(page.getByText("Appearance & Theme")).toHaveCount(0);
   });
 
@@ -202,11 +221,15 @@ test.describe("CareerMatch AI End-to-End Verification", () => {
       "jordan_taylor_senior_backend_python_engineer_master_resume_final_version_2026_updated.pdf";
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/");
-    await expect(page.getByText("Resume & Job Matching Overview")).toBeVisible({
+    await expect(page.getByText("Your next career move starts here.")).toBeVisible({
       timeout: 20000,
     });
+    await page.screenshot({ path: "e2e/screenshots/workspace-mobile.png", fullPage: true });
 
     await page.getByRole("button", { name: "New Analysis" }).first().click();
+    await expect(
+      page.getByRole("heading", { name: /Prepare Resume & Role Comparison/i })
+    ).toBeVisible();
     const pdfBuffer = buildSyntheticPdfBuffer([
       "Jordan Long | jordan@example.com",
       "Experience",
@@ -244,6 +267,11 @@ test.describe("CareerMatch AI End-to-End Verification", () => {
       () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(overflow, "Horizontal overflow on mobile results page").toBe(false);
+
+    await page.screenshot({
+      path: "e2e/screenshots/matching-results-mobile.png",
+      fullPage: true,
+    });
 
     // Clean up test resume
     await page.getByRole("button", { name: "Open navigation" }).click();

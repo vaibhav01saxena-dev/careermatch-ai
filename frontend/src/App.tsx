@@ -54,7 +54,15 @@ export function App() {
               resumes={state.resumes}
               history={state.history}
               frequentMissingSkills={state.frequentMissingSkills}
+              isUploading={state.isUploading}
+              demoMode={Boolean(state.backendHealth?.demo_mode)}
               onNavigate={state.setActivePage}
+              onUploadFromWorkspace={async (file) => {
+                const uploaded = await state.handleUploadResume(file);
+                if (uploaded) {
+                  state.setActivePage("new-analysis");
+                }
+              }}
               onSelectResume={(id) => state.handleSelectResume(id, true)}
               onOpenAnalysis={state.handleOpenAnalysis}
             />
@@ -152,8 +160,10 @@ export function App() {
               healthError={state.healthError}
               modelStatus={state.modelStatus}
               isCheckingModel={state.isCheckingModel}
+              demoMode={Boolean(state.backendHealth?.demo_mode)}
               onRefreshHealth={() => void state.refreshHealth()}
               onRefreshModel={() => void state.refreshModelStatus()}
+              onClearSessionData={state.handleClearSessionData}
             />
           )}
         </Suspense>

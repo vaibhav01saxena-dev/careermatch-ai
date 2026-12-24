@@ -1,30 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  --bg-canvas: #0a0d0c;
-  --bg-surface: #111614;
-  --bg-elevated: #171d1b;
-  --bg-hover: #1f2623;
-  --border-subtle: #2a332f;
-  --border-strong: #3c4742;
-  --text-primary: #e9edea;
-  --text-secondary: #bcc7c1;
-  --text-muted: #96a29c;
-  --accent: #6ee7b7;
-  --accent-hover: #34d399;
-  --accent-ink: #08110e;
-  --accent-tint: rgba(110, 231, 183, 0.11);
-  --accent-border: rgba(110, 231, 183, 0.3);
-  --success: #6ee7b7;
-  --success-tint: rgba(110, 231, 183, 0.1);
-  --success-border: rgba(110, 231, 183, 0.28);
-  --warning: #fbbf24;
-  --warning-tint: rgba(251, 191, 36, 0.1);
-  --warning-border: rgba(251, 191, 36, 0.28);
-  --error: #fb7185;
-  --error-tint: rgba(251, 113, 133, 0.1);
-  --error-border: rgba(251, 113, 133, 0.28);
+  color-scheme: light;
+  /* Ground & Surfaces — Editorial Document Workspace */
+  --bg-canvas: #f2f0e9;
+  --bg-surface: #faf8f3;
+  --bg-elevated: #e9e6dd;
+  --bg-hover: #dfdcd2;
+  --border-subtle: #e8e5dc;
+  --border-strong: #d5d0c4;
+
+  /* Ink Typography */
+  --text-primary: #202622;
+  --text-secondary: #535a53;
+  --text-muted: #62685f;
+
+  /* Brand Forest Green Accent */
+  --accent: #315c48;
+  --accent-hover: #264939;
+  --accent-ink: #ffffff;
+  --accent-tint: #e4f5e6;
+  --accent-border: #c1dec6;
+  --accent-on-tint: #083826;
+
+  /* Semantic States */
+  --success: #234f3c;
+  --success-tint: #e4f5e6;
+  --success-border: #c1dec6;
+  --success-on-tint: #083826;
+
+  --warning: #9b4500;
+  --warning-tint: #ffede5;
+  --warning-border: #efc8b4;
+  --warning-on-tint: #532200;
+
+  --error: #9e3b33;
+  --error-tint: #ffedea;
+  --error-border: #edc3bc;
+  --error-on-tint: #630f0d;
+
+  /* Subtle Document Sheet Shadow */
+  --shadow-paper:
+    0 1px 2px rgba(32, 38, 34, 0.04),
+    0 8px 24px rgba(32, 38, 34, 0.03);
 }
 
 @layer base {
@@ -51,8 +69,8 @@
   }
 
   ::selection {
-    background: rgba(110, 231, 183, 0.28);
-    color: var(--text-primary);
+    background: #e4f5e6;
+    color: #083826;
   }
 
   code,
@@ -79,7 +97,7 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-    border-radius: 3px;
+    border-radius: 4px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -101,15 +119,16 @@
 }
 
 .eyebrow {
-  font-family:
-    "JetBrains Mono",
-    ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
-    monospace;
-  font-size: 10.5px;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.09em;
-  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.paper-sheet {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-paper);
 }

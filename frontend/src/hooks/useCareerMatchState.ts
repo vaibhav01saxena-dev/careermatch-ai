@@ -51,7 +51,7 @@ const ANALYSIS_STORAGE_KEY = "careermatch-active-analysis-id";
 
 export function useCareerMatchState() {
   useEffect(() => {
-    document.documentElement.classList.add("dark");
+    document.documentElement.classList.remove("dark");
     try {
       window.localStorage.removeItem("careermatch-theme");
     } catch {

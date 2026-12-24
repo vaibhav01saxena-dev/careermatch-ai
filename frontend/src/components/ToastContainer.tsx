@@ -17,13 +17,13 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
 
   return (
     <div
-      className="pointer-events-none fixed top-16 right-4 z-40 flex max-w-xs flex-col gap-2"
+      className="pointer-events-none fixed right-4 bottom-4 z-40 flex max-w-xs flex-col gap-2"
       aria-live="polite"
     >
       {visibleToasts.map((toast) => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex items-start gap-2 rounded-md border bg-[var(--bg-elevated)] px-3 py-2 text-[12.5px] shadow-md ${
+          className={`pointer-events-auto flex items-start gap-2 rounded-md border bg-[var(--bg-surface)] px-3 py-2.5 text-[12.5px] shadow-[0_4px_12px_rgba(32,38,34,0.08)] ${
             toast.type === "success"
               ? "border-[var(--success-border)] text-[var(--text-primary)]"
               : toast.type === "error"

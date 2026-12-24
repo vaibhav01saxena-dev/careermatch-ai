@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { AlertCircle, Loader2, Menu, RefreshCw, X } from "lucide-react";
+import { AlertCircle, FileText, Loader2, Menu, RefreshCw, X } from "lucide-react";
 import type {
   BackendConnectionStatus,
   HealthResponse,
@@ -51,7 +51,7 @@ export function DashboardLayout({
     if (connectionStatus === "starting") {
       return {
         label: "Starting AI Engine...",
-        dotClass: "bg-[var(--warning)] animate-pulse",
+        dotClass: "bg-[var(--warning)]",
         title: "Waking hosted backend and initializing inference engine",
       };
     }
@@ -67,7 +67,7 @@ export function DashboardLayout({
     if (isCheckingModel && !modelStatus) {
       return {
         label: "Checking Model...",
-        dotClass: "bg-[var(--warning)] animate-pulse",
+        dotClass: "bg-[var(--warning)]",
         title: "Checking semantic model readiness",
       };
     }
@@ -99,58 +99,40 @@ export function DashboardLayout({
 
   const containerWidth =
     activePage === "matching" || activePage === "new-analysis"
-      ? "max-w-[1440px]"
+      ? "max-w-[1280px]"
       : activePage === "settings"
-      ? "max-w-[780px]"
-      : "max-w-[1240px]";
+      ? "max-w-[820px]"
+      : "max-w-[1280px]";
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Sticky Top Utility Bar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-[54px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-7">
-            {/* Editorial Brand Wordmark */}
-            <button
-              type="button"
-              onClick={() => handleSelect("dashboard")}
-              aria-label="CareerMatch AI — workspace home"
-              className="group flex shrink-0 items-center gap-2 text-left"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-[19px] w-[19px] shrink-0 text-[var(--accent)]"
-                aria-hidden="true"
-                fill="none"
-              >
-                <circle cx="9" cy="12" r="6.4" stroke="currentColor" strokeWidth="1.4" />
-                <circle
-                  cx="15"
-                  cy="12"
-                  r="6.4"
-                  fill="currentColor"
-                  fillOpacity="0.22"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                />
-                <circle cx="15" cy="12" r="1.4" fill="currentColor" />
-              </svg>
-              <span className="flex items-baseline">
-                <span className="font-serif text-[22px] italic leading-none text-[var(--text-primary)]">
-                  Career
-                </span>
-                <span className="text-[18px] font-semibold leading-none tracking-[-0.04em] text-[var(--text-secondary)] transition-colors group-hover:text-[var(--text-primary)]">
-                  Match
-                </span>
-                <span className="ml-1 font-mono text-[8px] font-semibold text-[var(--accent)]">
-                  AI
-                </span>
+      {/* Sticky Editorial Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex h-[58px] max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          {/* Brand Wordmark */}
+          <button
+            type="button"
+            onClick={() => handleSelect("dashboard")}
+            aria-label="CareerMatch AI — workspace home"
+            className="group flex shrink-0 items-center gap-2 text-left"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--accent)]">
+              <FileText className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="font-serif text-[22px] font-normal leading-none tracking-[-0.015em] text-[var(--text-primary)]">
+                CareerMatch
               </span>
-            </button>
+              <span className="rounded-[3px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                AI
+              </span>
+            </span>
+          </button>
 
-            {/* Desktop Primary Navigation */}
+          {/* Desktop Navigation & Subtle Status */}
+          <div className="hidden items-center gap-6 md:flex">
             <nav
-              className="hidden items-center gap-1 md:flex"
+              className="flex items-center gap-1"
               aria-label="Primary navigation"
             >
               {NAV_ITEMS.map(({ id, label }) => {
@@ -161,16 +143,16 @@ export function DashboardLayout({
                     type="button"
                     onClick={() => handleSelect(id)}
                     aria-current={active ? "page" : undefined}
-                    className={`relative flex h-[54px] items-center px-2.5 text-[13px] font-medium transition-colors ${
+                    className={`relative flex h-[58px] items-center px-3 text-[13px] transition-colors duration-150 ${
                       active
-                        ? "text-[var(--text-primary)]"
-                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        ? "font-semibold text-[var(--text-primary)]"
+                        : "font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     <span>{label}</span>
                     {active && (
                       <span
-                        className="absolute inset-x-2 bottom-0 h-[2px] rounded-t-full bg-[var(--accent)]"
+                        className="absolute inset-x-2.5 bottom-0 h-[2px] bg-[var(--accent)]"
                         aria-hidden="true"
                       />
                     )}
@@ -178,12 +160,9 @@ export function DashboardLayout({
                 );
               })}
             </nav>
-          </div>
 
-          {/* Right Utility Controls */}
-          <div className="flex shrink-0 items-center gap-2">
-            {/* Compact Inference Engine Status */}
-            <div className="hidden items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[12px] font-medium sm:inline-flex">
+            {/* Compact Engine Status Pill */}
+            <div className="hidden items-center gap-1.5 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1 text-[11.5px] font-medium lg:inline-flex">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${statusInfo.dotClass}`}
                 aria-hidden="true"
@@ -221,22 +200,22 @@ export function DashboardLayout({
                 />
               </button>
             </div>
-
-            {/* Mobile Nav Drawer Trigger */}
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:hidden"
-              aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-              aria-expanded={mobileOpen}
-            >
-              {mobileOpen ? (
-                <X className="h-4 w-4" />
-              ) : (
-                <Menu className="h-4 w-4" />
-              )}
-            </button>
           </div>
+
+          {/* Mobile Drawer Trigger */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] md:hidden"
+            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" />
+            ) : (
+              <Menu className="h-4 w-4" />
+            )}
+          </button>
         </div>
 
         {/* Mobile Navigation Menu */}
@@ -254,9 +233,9 @@ export function DashboardLayout({
                     type="button"
                     onClick={() => handleSelect(id)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-[44px] items-center justify-between rounded-md px-3 text-[13px] font-medium transition-colors ${
+                    className={`flex min-h-[44px] items-center justify-between rounded-md px-3 text-[13.5px] font-medium transition-colors ${
                       active
-                        ? "bg-[var(--accent-tint)] text-[var(--accent)]"
+                        ? "bg-[var(--accent-tint)] text-[var(--accent-on-tint)]"
                         : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                     }`}
                   >
@@ -291,14 +270,16 @@ export function DashboardLayout({
 
       {/* Main Content */}
       <main className="flex-1">
-        <div className={`mx-auto w-full px-4 py-6 sm:px-6 lg:px-8 ${containerWidth}`}>
+        <div
+          className={`mx-auto w-full px-4 py-6 sm:px-6 sm:py-8 lg:px-8 ${containerWidth}`}
+        >
           {connectionStatus === "starting" && (
             <div
               role="status"
               data-testid="backend-starting-banner"
-              className="mb-5 flex items-center gap-2.5 rounded-md border border-[var(--warning-border)] bg-[var(--warning-tint)] px-3.5 py-2.5 text-[13px] text-[var(--warning)]"
+              className="mb-6 flex items-center gap-2.5 rounded-md border border-[var(--warning-border)] bg-[var(--warning-tint)] px-4 py-2.5 text-[13px] text-[var(--warning-on-tint)]"
             >
-              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[var(--warning)]" />
               <span>
                 Starting AI engine — waking the hosted backend service. This can
                 take up to a minute after inactivity.
@@ -310,10 +291,10 @@ export function DashboardLayout({
             <div
               role="alert"
               data-testid="backend-unreachable-banner"
-              className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--error-border)] bg-[var(--error-tint)] px-3.5 py-2.5 text-[13px] text-[var(--error)]"
+              className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[var(--error-border)] bg-[var(--error-tint)] px-4 py-2.5 text-[13px] text-[var(--error-on-tint)]"
             >
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-[var(--error)]" />
                 <span>
                   {healthError ||
                     "Unable to reach the CareerMatch AI backend service."}
@@ -329,19 +310,20 @@ export function DashboardLayout({
               </button>
             </div>
           )}
+
           {errorMessage && (
             <div
               role="alert"
-              className="mb-5 flex items-center justify-between gap-3 rounded-md border border-[var(--error-border)] bg-[var(--error-tint)] px-3.5 py-2.5 text-[13px] text-[var(--error)]"
+              className="mb-6 flex items-center justify-between gap-3 rounded-md border border-[var(--error-border)] bg-[var(--error-tint)] px-4 py-2.5 text-[13px] text-[var(--error-on-tint)]"
             >
               <div className="flex items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0" />
+                <AlertCircle className="h-4 w-4 shrink-0 text-[var(--error)]" />
                 <span>{errorMessage}</span>
               </div>
               <button
                 type="button"
                 onClick={onClearError}
-                className="rounded p-1 hover:opacity-80"
+                className="rounded p-1 text-[var(--error)] hover:opacity-80"
                 aria-label="Dismiss error"
               >
                 <X className="h-3.5 w-3.5" />

@@ -62,7 +62,8 @@ function buildHighlightedSegments(
   }
 
   for (const term of validTerms) {
-    const isShortWord = /^[a-z0-9.+#-]+$/i.test(term.value) && term.value.length <= 16;
+    const isShortWord =
+      /^[a-z0-9.+#-]+$/i.test(term.value) && term.value.length <= 16;
     const pattern = isShortWord
       ? `(?<![a-zA-Z0-9_])${escapeRegex(term.value)}(?![a-zA-Z0-9_])`
       : escapeRegex(term.value);
@@ -178,24 +179,27 @@ export function DocumentViewerPane({
   let firstFocusedAssigned = false;
 
   return (
-    <div className="flex h-fit flex-col overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:sticky lg:top-[72px] lg:max-h-[calc(100vh-96px)]">
-      {/* Document Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-2.5">
+    <div className="paper-sheet flex h-fit flex-col overflow-hidden rounded-lg lg:sticky lg:top-[76px] lg:max-h-[calc(100vh-100px)]">
+      {/* Document Evidence Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
-          <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
-          <span className="truncate text-[12.5px] font-semibold text-[var(--text-primary)]">
+          <FileText
+            className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+            strokeWidth={1.75}
+          />
+          <span className="truncate text-[12px] font-semibold text-[var(--text-primary)]">
             {filename ?? "Extracted Resume"}
           </span>
           {typeof totalPages === "number" && totalPages > 0 && (
-            <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
-              {totalPages}p
+            <span className="shrink-0 text-[11px] text-[var(--text-muted)]">
+              · {totalPages}p
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-1.5">
           <div
-            className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-[11px]"
+            className="inline-flex rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-[11px]"
             role="group"
             aria-label="Highlight mode"
           >
@@ -210,10 +214,10 @@ export function DocumentViewerPane({
                 key={opt.id}
                 type="button"
                 onClick={() => onHighlightModeChange(opt.id)}
-                className={`rounded px-2 py-0.5 font-medium transition-colors ${
+                className={`rounded-[3px] px-2 py-0.5 font-medium transition-colors ${
                   highlightMode === opt.id
-                    ? "bg-[var(--bg-elevated)] text-[var(--text-primary)]"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
+                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_1px_rgba(32,38,34,0.06)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {opt.label}
@@ -224,7 +228,7 @@ export function DocumentViewerPane({
           <button
             type="button"
             onClick={() => setFontStyle((f) => (f === "sans" ? "mono" : "sans"))}
-            className="rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             title="Toggle document font"
           >
             {fontStyle === "sans" ? "Aa" : "{}"}
@@ -232,15 +236,15 @@ export function DocumentViewerPane({
         </div>
       </div>
 
-      {/* Document Body */}
-      <div className="flex-1 overflow-y-auto bg-[var(--bg-canvas)]/50 p-4 sm:p-5">
+      {/* Document Body (Crisp Paper Sheet) */}
+      <div className="flex-1 overflow-y-auto bg-[var(--bg-surface)] p-5 sm:p-6">
         {!extractedText ? (
           <p className="text-[13px] text-[var(--text-secondary)]">
             Extracted resume text is unavailable for this record.
           </p>
         ) : (
           <div
-            className={`whitespace-pre-wrap break-words text-[13px] leading-[1.65] text-[var(--text-primary)] ${
+            className={`whitespace-pre-wrap break-words text-[13px] leading-[1.7] text-[var(--text-primary)] ${
               fontStyle === "mono" ? "font-mono text-[12px]" : ""
             }`}
           >
@@ -252,7 +256,7 @@ export function DocumentViewerPane({
                   <mark
                     key={idx}
                     ref={assignRef ? focusRef : undefined}
-                    className="rounded bg-[var(--accent)] px-1 py-0.5 font-medium text-[var(--accent-ink)]"
+                    className="rounded-[3px] bg-[var(--accent)] px-1 py-0.5 font-medium text-white"
                   >
                     {seg.text}
                   </mark>
@@ -263,7 +267,7 @@ export function DocumentViewerPane({
                   <mark
                     key={idx}
                     title={seg.label ? `Extracted skill: ${seg.label}` : undefined}
-                    className="rounded border border-[var(--accent-border)] bg-[var(--accent-tint)] px-1 py-0.5 text-[var(--accent)]"
+                    className="rounded-[2px] border-b border-[var(--accent)]/60 bg-[var(--accent-tint)] px-0.5 text-[var(--accent-on-tint)]"
                   >
                     {seg.text}
                   </mark>
@@ -274,7 +278,7 @@ export function DocumentViewerPane({
                   <mark
                     key={idx}
                     title="Original bullet with suggested rewrite"
-                    className="rounded border border-[var(--warning-border)] bg-[var(--warning-tint)] px-0.5 text-[var(--text-primary)]"
+                    className="rounded-[2px] border-b border-[var(--warning)]/50 bg-[var(--warning-tint)] px-0.5 text-[var(--text-primary)]"
                   >
                     {seg.text}
                   </mark>
@@ -286,10 +290,13 @@ export function DocumentViewerPane({
         )}
       </div>
 
-      {/* Evidence Disclaimer Footer */}
-      <div className="flex items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[12px] text-[var(--text-muted)]">
-        <span>Extracted plain text · Exact-match highlights</span>
-        <span className="font-mono tabular-nums">
+      {/* Subtle Evidence Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-4 py-2 text-[11.5px] text-[var(--text-muted)]">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-3.5 rounded-[2px] border border-[var(--accent-border)] bg-[var(--accent-tint)]" />
+          Highlighted text reflects exact extracted matches
+        </span>
+        <span className="tabular-nums">
           {extractedSkills.length} skills indexed
         </span>
       </div>
