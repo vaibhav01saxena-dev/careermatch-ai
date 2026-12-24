@@ -88,7 +88,7 @@ export function DashboardPage({
 
       {/* Primary Action Grid: Dropzone + Sample & Saved Resumes */}
       <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
-        <Card className="p-4 sm:p-5 lg:col-span-8">
+        <Card className="min-w-0 p-4 sm:p-5 lg:col-span-8">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -156,7 +156,7 @@ export function DashboardPage({
           </div>
         </Card>
 
-        <Card className="flex flex-col overflow-hidden lg:col-span-4">
+        <Card className="flex min-w-0 flex-col overflow-hidden lg:col-span-4">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
             <h2 className="text-[13.5px] font-semibold text-[var(--text-primary)]">
               Sample &amp; Saved Resumes
@@ -224,7 +224,7 @@ export function DashboardPage({
 
       {/* Secondary Grid: Recent Analyses + Recurring Skill Gaps */}
       <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-        <section className="lg:col-span-8">
+        <section className="min-w-0 lg:col-span-8">
           <div className="mb-3 flex items-baseline justify-between gap-2">
             <h2 className="font-serif text-[26px] font-normal leading-tight text-[var(--text-primary)]">
               Recent Analyses
@@ -302,7 +302,7 @@ export function DashboardPage({
           </Card>
         </section>
 
-        <aside className="lg:col-span-4">
+        <aside className="min-w-0 lg:col-span-4">
           <div className="mb-3">
             <h2 className="font-serif text-[26px] font-normal leading-tight text-[var(--text-primary)]">
               Recurring Skill Gaps
